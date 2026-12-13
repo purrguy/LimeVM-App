@@ -26,6 +26,7 @@
 
   <div class="doc-nav">
     <a href="#start">Getting started</a>
+    <a href="#presets">Presets</a>
     <a href="#plans">Plans</a>
     <a href="#dashboard">Dashboard</a>
     <a href="#app">Desktop app</a>
@@ -45,6 +46,20 @@
       <li><b>Run the output</b> exactly like the original script. Behaviour is expected to be identical.</li>
     </ol>
     <p>Free accounts can obfuscate scripts up to <b>3,000 characters</b> and use the dashboard obfuscator <b>2 times per day</b> (up to 300,000 characters). Paid plans raise these limits.</p>
+
+    <h3 id="presets">Presets</h3>
+    <p>Engine v2.2.0 adds three presets. All of them produce packed bytecode and a fresh per-build VM; only size, speed and protection change.</p>
+    <div class="table-wrap">
+      <table class="api">
+        <thead><tr><th>Preset</th><th>Best for</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><b>fast</b></td><td>Size caps, hot paths</td><td>Smallest and fastest. base85 constants, inline range-tree dispatch, predecoded bytecode, no decoys.</td></tr>
+          <tr><td><b>balanced</b></td><td>Almost everything — the default</td><td>Per-build randomized protection, predecoded bytecode and standard decoys.</td></tr>
+          <tr><td><b>secure</b></td><td>Code you expect to be attacked</td><td>Escaped constants, split string-keyed dispatch, aggressive decoys, no predecode and clear-after-use constants.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Not sure? Keep <b>balanced</b>. Use <b>fast</b> when output size or speed is the constraint, and <b>secure</b> when reverse-engineering cost matters more than either. Preset selection is live in the web dashboard and API.</p>
 
     <h3 id="plans">Plans and pricing</h3>
     <div class="table-wrap">
@@ -131,7 +146,7 @@
       </div>
       <div class="doc-card">
         <h3>Large scripts</h3>
-        <p>Huge inputs take longer and produce larger output (roughly 4–5× the source). The engine handles 200 KB+ Luau scripts; use the private API for the biggest jobs.</p>
+        <p>Huge inputs take longer and produce larger output (roughly 2.9–3.9× the source with packed bytecode on large scripts; below ~20 KB the fixed ~11 KB loader dominates). The engine handles 200 KB+ Luau scripts; use the private API for the biggest jobs.</p>
       </div>
     </div>
 

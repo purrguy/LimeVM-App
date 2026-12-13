@@ -75,7 +75,7 @@
       <div class="info-hero"><span class="lime-dot big"></span>
         <div><h2>LimeVM</h2><p class="dim" id="info-who">Custom register-VM obfuscator for Lua &amp; Luau</p></div>
       </div>
-      <p>Every build gets a fresh-shuffled ISA, encrypted constants and a flat dispatcher — no two outputs look alike. Your scripts run byte-identically, just unreadable.</p>
+      <p>Every build gets a fresh-shuffled ISA, packed bytecode, encrypted constants and a flat dispatcher — no two outputs look alike. Your scripts run byte-identically, just unreadable.</p>
 
       <div class="dash-grid">
         <a class="dash-tile" href="#/obfuscate" data-jump="obfuscate">
@@ -107,6 +107,7 @@
 
       <h3>Changelog</h3>
       <div class="log">
+        <div class="log-row"><b>v2.2.0</b><span class="dim">2026-12-12</span><p>Engine v2.2.0: packed bytecode (~2.9–3.9× source, from 4–5×), fast/balanced/secure presets, Luau if-expressions and floor division, exact multi-return, faster VM and anti-dump hardening. 21/21 differential tests. Web and API are live; desktop app remains 2.1.0.</p></div>
         <div class="log-row"><b>v2.2</b><span class="dim">2026-11-19</span><p>New home at lime.purrguy.me, private API v2, unlimited Lifetime plan, dashboard redesign and engine fixes.</p></div>
         <div class="log-row"><b>v2.1.0</b><span class="dim">2026-10-01</span><p>Compiler miscompile fixes, script short-links with in-app Upload, account subscriptions with expiry, and this dashboard obfuscator.</p></div>
         <div class="log-row"><b>v2.0.0</b><span class="dim">2026-09-26</span><p>Tabbed app, accounts + Discord login, live web demo, download page.</p></div>
@@ -131,6 +132,11 @@
         </div>
         <div class="dim" id="ob-saveinfo"></div>
         <div class="editor-actions">
+          <select id="ob-preset" class="btn ghost" title="Obfuscation preset">
+            <option value="balanced" selected>balanced</option>
+            <option value="fast">fast</option>
+            <option value="secure">secure</option>
+          </select>
           <button type="button" class="btn big" id="ob-btn">Obfuscate ✨</button>
           <span class="dim" id="ob-left"></span>
         </div>
@@ -218,6 +224,6 @@
   <p>lime.purrguy.me · <a href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">discord.gg/rz6ZtCajSW</a></p>
 </footer>
 
-<script src="/dashboard.js?v=2.4"></script>
+<script src="/dashboard.js?v=2.5"></script>
 </body>
 </html>

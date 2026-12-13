@@ -99,10 +99,11 @@ curl -s https://purrguy.pythonanywhere.com/api/auth/me \
     <div class="win"><div class="bar"><i></i><i></i><i></i><span>obfuscate.sh</span></div><pre>curl -s -X POST https://purrguy.pythonanywhere.com/api/web-obfuscate \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"source":"print(40 + 2)"}'
-# → {"ok":true,"seed":123,"output":"-- limevm v2 …","strings":1,
+  -d '{"source":"print(40 + 2)","preset":"fast"}'
+# → {"ok":true,"seed":123,"preset":"fast","output":"-- limevm v2 …","strings":1,
 #    "left_today":1,"unlimited":false}</pre></div>
     <p class="note">A JSON body is always returned. <code>unlimited</code> is true for Lifetime accounts, which also report <code>left_today: -1</code>.</p>
+    <p class="note"><code>preset</code> is optional: <code>fast</code>, <code>balanced</code> (default) or <code>secure</code>. Anything else returns <code>400 bad-preset</code> before quota is spent.</p>
 
     <h4>Upload a script and get a short link</h4>
     <div class="win"><div class="bar"><i></i><i></i><i></i><span>upload.sh</span></div><pre>curl -s -X POST https://purrguy.pythonanywhere.com/api/scripts \
@@ -151,6 +152,7 @@ curl -s -X POST https://lime.purrguy.me/api/v2/obfuscate \
         <tbody>
           <tr><td>400</td><td><code>bad-username</code>, <code>bad-password</code></td><td>Username 3–20 chars (<code>A-Z 0-9 _ -</code>) or password under 6 chars.</td></tr>
           <tr><td>400</td><td><code>too-big</code>, <code>source-too-big</code></td><td>Input exceeds your plan's character cap.</td></tr>
+          <tr><td>400</td><td><code>bad-preset</code></td><td>Unknown preset — use <code>fast</code>, <code>balanced</code> or <code>secure</code>.</td></tr>
           <tr><td>401</td><td><code>unauthorized</code>, <code>bad-credentials</code></td><td>Missing/expired token, revoked key or wrong password.</td></tr>
           <tr><td>404</td><td><code>unknown-script</code>, <code>unknown-user</code></td><td>Bad slug or account no longer exists.</td></tr>
           <tr><td>409</td><td><code>taken</code></td><td>Username already registered.</td></tr>

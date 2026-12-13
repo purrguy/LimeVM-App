@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="LimeVM — a custom register-VM obfuscator for Lua and Luau. Fresh-shuffled ISA, encrypted constants and a flat dispatcher in every build.">
+<meta name="description" content="LimeVM — a custom register-VM obfuscator for Lua and Luau. Per-build VM, packed bytecode, encrypted constants and fast/balanced/secure presets.">
 <meta name="theme-color" content="#070907">
 <meta property="og:title" content="LimeVM — Lua obfuscator with bite">
-<meta property="og:description" content="Register-VM obfuscation for Lua and Luau: per-build metamorphic ISA, encrypted constants, integrity tripwires.">
+<meta property="og:description" content="Register-VM obfuscation for Lua and Luau: per-build metamorphic VM, packed bytecode, encrypted constants, integrity tripwires.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lime.purrguy.me/">
 <link rel="canonical" href="https://lime.purrguy.me/">
@@ -31,20 +31,20 @@
   <p><span class="eyebrow">Register-VM · Lua &amp; Luau</span></p>
   <h1>Squeeze your Lua <span class="hl">dry.</span></h1>
   <p class="sub">LimeVM is a custom register-VM obfuscator for Lua &amp; Luau.
-     Every build gets a fresh-shuffled ISA, encrypted constants and a flat
-     dispatcher — no two outputs look alike.</p>
+     Every build gets a fresh-shuffled ISA, packed bytecode, encrypted constants
+     and a flat dispatcher — no two outputs look alike.</p>
   <div class="cta-row">
     <a class="btn big" href="#/download">Get LimeVM</a>
     <a class="btn ghost" href="dashboard.html">Open dashboard</a>
   </div>
-  <p class="verline"><code>v2.1.0</code> <span class="dim">— script links, dashboard obfuscator, hardened engine</span></p>
+  <p class="verline"><code>v2.2.0</code> <span class="dim">— packed bytecode, presets · web + API</span></p>
   <div class="badges">
     <span>byte-identical differential tests</span>
     <span>per-build metamorphic VM</span>
-    <span>140+ real scripts verified</span>
+    <span>packed bytecode · 2.9–3.9× source</span>
   </div>
   <div class="stats reveal">
-    <div class="stat"><b>28/28</b><span>differential tests</span></div>
+    <div class="stat"><b>21/21</b><span>differential tests</span></div>
     <div class="stat"><b>140+</b><span>real scripts</span></div>
     <div class="stat"><b>0</b><span>plaintext leftovers</span></div>
     <div class="stat"><b>∞</b><span>Lifetime squeezes</span></div>
@@ -52,12 +52,13 @@
 </section>
 
 <div class="marquee"><div class="track">
-  <span>fresh opcode map every build • </span><span>encrypted constants • </span><span>flat dispatcher • </span><span>integrity tripwires • </span><span>no plaintext leftovers • </span>
-  <span>fresh opcode map every build • </span><span>encrypted constants • </span><span>flat dispatcher • </span><span>integrity tripwires • </span><span>no plaintext leftovers • </span>
+  <span>fresh opcode map every build • </span><span>packed bytecode • </span><span>encrypted constants • </span><span>flat dispatcher • </span><span>integrity tripwires • </span><span>no plaintext leftovers • </span>
+  <span>fresh opcode map every build • </span><span>packed bytecode • </span><span>encrypted constants • </span><span>flat dispatcher • </span><span>integrity tripwires • </span><span>no plaintext leftovers • </span>
 </div></div>
 
 <nav class="tabs" id="tabs">
   <a href="#/features" data-tab="features">Features</a>
+  <a href="#/presets" data-tab="presets">Presets</a>
   <a href="#/download" data-tab="download">Download</a>
   <a href="#/pricing" data-tab="pricing">Pricing</a>
   <a href="#/api" data-tab="api">API</a>
@@ -69,15 +70,56 @@
   <p class="center"><span class="eyebrow">Why LimeVM</span></p>
   <h2>Why it's sour for reversers</h2>
   <div class="cards">
-    <div class="card reveal"><div class="emoji">🎲</div><h3>Metamorphic VM</h3><p>Opcode numbers, operand biases, handler spellings and dispatcher shape are re-rolled from your seed. Signature tools starve.</p></div>
+    <div class="card reveal"><div class="emoji">🎲</div><h3>Metamorphic VM</h3><p>A fresh VM every build: opcode numbers, operand biases, handler spellings and dispatcher shape are re-rolled from your seed. Signature tools starve.</p></div>
     <div class="card reveal"><div class="emoji">🔒</div><h3>Encrypted everything</h3><p>Strings, numbers and globals live as rotate+xor ciphertext, split into chunks. The decoder key stream never repeats.</p></div>
     <div class="card reveal"><div class="emoji">🪤</div><h3>Integrity tripwires</h3><p>Every proto carries a checksum. Patch one byte and the program refuses to run instead of computing garbage.</p></div>
   </div>
   <div class="cards">
-    <div class="card reveal"><div class="emoji">⚡</div><h3>Byte-identical output</h3><p>Original and obfuscated scripts are diffed on a 28-case corpus. Same stdout, same side effects, same errors.</p></div>
-    <div class="card reveal"><div class="emoji">🧬</div><h3>No two builds alike</h3><p>Runtime identifiers are randomised per build, so string scans and signature databases have nothing stable to anchor on.</p></div>
+    <div class="card reveal"><div class="emoji">⚡</div><h3>Byte-identical output</h3><p>Original and obfuscated scripts are diffed on a 21-case corpus. Same stdout, same side effects, same errors.</p></div>
+    <div class="card reveal"><div class="emoji">📦</div><h3>Packed bytecode</h3><p>Compiled bytecode ships as packed blobs, not a plain opcode stream. Large scripts land around 2.9–3.9× source instead of 4–5× — smaller files, less to scan. Small files are dominated by the fixed ~11 KB loader.</p></div>
     <div class="card reveal"><div class="emoji">🛡️</div><h3>Quiet fail-safe</h3><p>Dump tooling gets a neutral failure instead of a payload. No banners, no taunts, nothing worth screenshotting.</p></div>
   </div>
+  <p class="note">Three presets — <a href="#/presets">fast, balanced and secure</a> — one engine.</p>
+</section>
+
+<section class="panel" data-panel="presets" hidden>
+  <p class="center"><span class="eyebrow">Presets</span></p>
+  <h2>Pick your squeeze</h2>
+  <p class="center dim">Same engine, three trade-offs. Every preset produces packed bytecode and a per-build VM — only size, speed and protection change. <b>balanced</b> is the default.</p>
+  <div class="cards">
+    <div class="card reveal">
+      <div class="emoji">⚡</div>
+      <h3>fast</h3>
+      <p>Smallest and fastest output — for size caps and hot paths.</p>
+      <ul class="feature-list">
+        <li>base85 constants</li>
+        <li>range-tree dispatch + predecode</li>
+        <li>no decoys</li>
+      </ul>
+    </div>
+    <div class="card reveal">
+      <div class="emoji">⚖️</div>
+      <h3>balanced <span class="dim">· default</span></h3>
+      <p>Fresh randomization every build, with a strong protection/size balance.</p>
+      <ul class="feature-list">
+        <li>per-build randomized</li>
+        <li>the default pick</li>
+        <li>less overhead than secure</li>
+      </ul>
+    </div>
+    <div class="card reveal">
+      <div class="emoji">🛡️</div>
+      <h3>secure</h3>
+      <p>Maximum protection for code you expect people to attack.</p>
+      <ul class="feature-list">
+        <li>escaped constants</li>
+        <li>split string-keyed dispatch</li>
+        <li>aggressive decoys</li>
+        <li>no predecode · clear-after-use</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">size cap or speed first → <b>fast</b> · not sure → <b>balanced</b> · maximum protection → <b>secure</b>. All three keep script behaviour identical.</p>
 </section>
 
 <section class="panel" data-panel="download" hidden>
@@ -164,7 +206,8 @@
   <p class="center"><span class="eyebrow">FAQ</span></p>
   <h2>Sour questions</h2>
   <div class="faq">
-    <details><summary>Will my script still run exactly the same?</summary><p>Yes. Every release passes 28 differential test cases (original vs obfuscated, byte-identical stdout) plus 140+ real-world scripts.</p></details>
+    <details><summary>Will my script still run exactly the same?</summary><p>Yes. Every release passes 21 differential test cases (original vs obfuscated, byte-identical stdout) plus 140+ real-world scripts.</p></details>
+    <details><summary>Which preset should I use?</summary><p><b>balanced</b> unless you have a reason not to. Pick <b>fast</b> when output size or speed matters most, and <b>secure</b> for code you expect to be targeted.</p></details>
     <details><summary>Can anyone reverse it?</summary><p>Honest answer: a determined expert with dynamic analysis can eventually lift any client-side VM. LimeVM's job is making that cost weeks instead of minutes — fresh ISA per build, encrypted constants, tripwires.</p></details>
     <details><summary>How do accounts and activation work?</summary><p>Make a free account here or in the app (username + password, Discord linking supported). Buy a tier on Discord and staff activate you — your app and site both unlock. License files still work for offline-first setups.</p></details>
     <details><summary>What does Lifetime actually include?</summary><p>Unlimited obfuscations with no daily cap, every future LimeVM version, all presets, CLI access and priority seeds. It never expires and never drops back to a daily limit.</p></details>
@@ -182,6 +225,7 @@
     <a href="/api/docs/">API</a>
     <a href="download.html">Download</a>
     <a href="index.html#/pricing">Pricing</a>
+    <a href="index.html#/presets">Presets</a>
     <a href="index.html#/faq">FAQ</a>
     <a href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">Discord</a>
     <a href="https://github.com/purrguy/LimeVM-App/releases" target="_blank" rel="noopener">Releases</a>
@@ -203,6 +247,6 @@
   </div>
 </div>
 
-<script src="app.js?v=2.4"></script>
+<script src="app.js?v=2.5"></script>
 </body>
 </html>

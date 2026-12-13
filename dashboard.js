@@ -255,6 +255,7 @@ window.addEventListener('load', function () {
   var obFile = document.getElementById('ob-file');
   var obCount = document.getElementById('ob-count');
   var obBtn = document.getElementById('ob-btn');
+  var obPreset = document.getElementById('ob-preset');
   var obOut = document.getElementById('ob-out');
   var obDl = document.getElementById('ob-dl');
   var obUp = document.getElementById('ob-up');
@@ -425,7 +426,7 @@ window.addEventListener('load', function () {
     obDl.disabled = true;
     obUp.disabled = true;
     obOut.textContent = 'squeezing… (big scripts take a few seconds)';
-    api('POST', '/api/web-obfuscate', { source: src, account_token: session.token }).then(function (r) {
+    api('POST', '/api/web-obfuscate', { source: src, account_token: session.token, preset: obPreset.value }).then(function (r) {
       lastOutput = r.output;
       lastSeed = r.seed;
       lastInChars = src.length;
@@ -549,7 +550,7 @@ window.addEventListener('load', function () {
   document.getElementById('api-doc1').textContent =
     'curl -s -X POST https://purrguy.pythonanywhere.com/api/scripts -H "X-API-Key: lm_YOUR_KEY" -H "Content-Type: application/json" -d \'{"source":"print(1)"}\'';
   document.getElementById('api-doc2').textContent =
-    'curl -s -X POST https://purrguy.pythonanywhere.com/api/web-obfuscate -H "X-API-Key: lm_YOUR_KEY" -H "Content-Type: application/json" -d \'{"source":"print(40 + 2)"}\'';
+    'curl -s -X POST https://purrguy.pythonanywhere.com/api/web-obfuscate -H "X-API-Key: lm_YOUR_KEY" -H "Content-Type: application/json" -d \'{"source":"print(40 + 2)","preset":"fast"}\'';
 
   // ---------- boot: login gate first, app content never flashes ------
   showLogin();
