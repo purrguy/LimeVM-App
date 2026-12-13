@@ -53,9 +53,9 @@
       <table class="api">
         <thead><tr><th>Preset</th><th>Best for</th><th>What it does</th></tr></thead>
         <tbody>
-          <tr><td><b>fast</b></td><td>Size caps, hot paths</td><td>Smallest and fastest. base85 constants, inline range-tree dispatch, predecoded bytecode, no decoys.</td></tr>
-          <tr><td><b>balanced</b></td><td>Almost everything — the default</td><td>Per-build randomized protection, predecoded bytecode and standard decoys.</td></tr>
-          <tr><td><b>secure</b></td><td>Code you expect to be attacked</td><td>Escaped constants, split string-keyed dispatch, aggressive decoys, no predecode and clear-after-use constants.</td></tr>
+          <tr><td><b>fast</b></td><td>Size caps, hot paths</td><td>Smallest and fastest. Compact constants, optimized dispatch, no decoys.</td></tr>
+          <tr><td><b>balanced</b></td><td>Almost everything — the default</td><td>Per-build randomized protection with a balanced decoder and decoy set.</td></tr>
+          <tr><td><b>secure</b></td><td>Code you expect to be attacked</td><td>Maximum protection: strict constant encoding, layered dispatch, extra decoys, minimal plaintext lifetime.</td></tr>
         </tbody>
       </table>
     </div>
