@@ -14,10 +14,9 @@ a{color:#b6ff1f;text-decoration:none}a:hover{text-decoration:underline}
 
 function isBrowser(request) {
   const ua = (request.headers.get('user-agent') || '').toLowerCase();
-  const accept = (request.headers.get('accept') || '').toLowerCase();
   const sec = (request.headers.get('sec-fetch-mode') || '').toLowerCase();
-  return ua.includes('mozilla/') || accept.includes('text/html')
-    || sec === 'navigate' || sec === 'nested-navigate' || sec === 'iframe';
+  return ua.includes('mozilla/') || sec === 'navigate'
+    || sec === 'nested-navigate' || sec === 'iframe';
 }
 
 export async function onRequest(context) {
