@@ -25,12 +25,11 @@ export async function onRequest(context) {
     return new Response('Method not allowed', { status: 405 });
   }
   const url = new URL(request.url);
-  const raw = ['1', 'true', 'yes'].includes(
-    (url.searchParams.get('raw') || '').toLowerCase());
 
   // Normal browser visits see a plain 404 page. Executor/loadstring requests
-  // (non-browser UA or ?raw=1) are proxied to the script host.
-  if (isBrowser(request) && !raw) {
+  // (non-browser UA) are proxied to the script host. The plain /s/<slug>
+  // link is all a loadstring needs — no query parameter.
+  if (isBrowser(request)) {
     return new Response(NOT_FOUND, {
       status: 404,
       headers: {

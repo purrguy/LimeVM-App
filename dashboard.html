@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#070907">
 <title>LimeVM Dashboard</title>
 <link rel="icon" href="/logo.png" type="image/png">
-<link rel="stylesheet" href="/style.css?v=3.1">
+<link rel="stylesheet" href="/style.css?v=3.2">
 </head>
 <body>
 
@@ -112,6 +112,7 @@
 
       <h3>Changelog</h3>
       <div class="log">
+        <div class="log-row"><b>v2.3</b><span class="dim">2026-12-14</span><p>Engine v2.3: stealthier per-build VM, an advertising header on every output, cloaked short links (browsers see 404, executors get the script) and a redesigned two-pane web obfuscator. Web and API are live; desktop app remains 2.1.0.</p></div>
         <div class="log-row"><b>v2.2.0</b><span class="dim">2026-12-12</span><p>Engine v2.2.0: packed bytecode (~2.9–3.9× source, from 4–5×), fast/balanced/secure presets, Luau if-expressions and floor division, exact multi-return, faster VM and anti-dump hardening. 21/21 differential tests. Web and API are live; desktop app remains 2.1.0.</p></div>
         <div class="log-row"><b>v2.2</b><span class="dim">2026-11-19</span><p>New home at lime.purrguy.me, private API v2, unlimited Lifetime plan, dashboard redesign and engine fixes.</p></div>
         <div class="log-row"><b>v2.1.0</b><span class="dim">2026-10-01</span><p>Compiler miscompile fixes, script short-links with in-app Upload, account subscriptions with expiry, and this dashboard obfuscator.</p></div>
@@ -122,39 +123,93 @@
       <div id="info-recent" class="dim">loading…</div>
     </section>
 
-    <section class="dpanel" data-dpanel="obfuscate" hidden>
-      <h2>Squeeze it</h2>
-      <p class="dim">Up to <b>300,000 chars</b>, <b>2 obfuscations per day</b>. The real engine, running on the server. Need a third? <a href="https://work.ink/28wp/limevm" target="_blank" rel="noopener">Do both Work.ink steps</a> for +1 today. <b>Lifetime</b> has no daily cap.</p>
-      <div class="demo-box wide">
-        <textarea id="ob-in" spellcheck="false" placeholder="-- paste Lua / Luau here…"></textarea>
-        <div class="editor-tools">
-          <label class="btn ghost filebtn">Load .lua file<input type="file" id="ob-file" accept=".lua,.luau,.txt" hidden></label>
-          <button type="button" class="btn ghost" id="ob-save">Save input</button>
-          <select id="ob-saved" class="btn ghost"><option value="">Saved scripts…</option></select>
-          <button type="button" class="btn ghost" id="ob-load">Load</button>
-          <button type="button" class="btn ghost" id="ob-del">Delete</button>
-          <span class="dim" id="ob-count">0 / 300000</span>
-        </div>
-        <div class="dim" id="ob-saveinfo"></div>
-        <div class="editor-actions">
-          <select id="ob-preset" class="btn ghost" title="Obfuscation preset">
-            <option value="balanced" selected>balanced</option>
+    <section class="dpanel obf-panel" data-dpanel="obfuscate" hidden>
+      <div class="obf-intro">
+        <h2>Build a protected script</h2>
+        <p class="dim">Paste Lua or Luau, choose a preset, then press <b>Obfuscate</b>. Free accounts get <b>2 runs per day</b> and scripts up to <b>300,000 characters</b>. <a href="https://work.ink/28wp/limevm" target="_blank" rel="noopener">Both Work.ink steps</a> add +1 today. <b>Lifetime</b> has no daily cap.</p>
+      </div>
+
+      <div class="obf-bar">
+        <div class="preset-group">
+          <span class="field-label">Preset</span>
+          <div class="segmented" id="ob-preset-seg" role="group" aria-label="Obfuscation preset">
+            <button type="button" data-preset="fast" aria-pressed="false">Fast</button>
+            <button type="button" data-preset="balanced" class="active" aria-pressed="true">Balanced</button>
+            <button type="button" data-preset="secure" aria-pressed="false">Secure</button>
+          </div>
+          <select id="ob-preset" hidden tabindex="-1" aria-hidden="true">
             <option value="fast">fast</option>
+            <option value="balanced" selected>balanced</option>
             <option value="secure">secure</option>
           </select>
+          <span class="preset-hint" id="ob-preset-hint">Solid size and protection</span>
+        </div>
+        <div class="obf-run">
+          <span class="dim" id="ob-left" aria-live="polite"></span>
           <button type="button" class="btn big" id="ob-btn">Obfuscate</button>
-          <span class="dim" id="ob-left"></span>
         </div>
-        <pre id="ob-out">-- your zesty output lands here…</pre>
-        <div class="cta-row left">
-          <button type="button" class="btn" id="ob-dl" disabled>Download .lua</button>
-          <button type="button" class="btn ghost" id="ob-up" disabled>Upload as link</button>
+      </div>
+
+      <div class="obf-work">
+        <div class="obf-pane obf-in-pane">
+          <div class="pane-head">
+            <span class="pane-title">Your script</span>
+            <span class="char-count dim" id="ob-count">0 / 300,000</span>
+          </div>
+          <textarea id="ob-in" spellcheck="false" placeholder="-- paste Lua / Luau here…"></textarea>
+          <div class="pane-foot">
+            <div class="editor-tools">
+              <label class="btn ghost small filebtn">Load .lua file<input type="file" id="ob-file" accept=".lua,.luau,.txt" hidden></label>
+              <button type="button" class="btn ghost small" id="ob-save">Save input</button>
+              <details class="saved-menu">
+                <summary class="btn ghost small">Saved scripts</summary>
+                <div class="saved-pop">
+                  <select id="ob-saved"><option value="">Saved scripts…</option></select>
+                  <div class="saved-actions">
+                    <button type="button" class="btn small" id="ob-load">Load</button>
+                    <button type="button" class="btn ghost small" id="ob-del">Delete</button>
+                  </div>
+                </div>
+              </details>
+            </div>
+            <div class="pane-note dim" id="ob-saveinfo">Saved scripts stay in this browser.</div>
+          </div>
         </div>
-        <div id="ob-link" hidden>
-          <p class="dim">Short link (paste the loadstring in your executor):</p>
-          <div class="linkrow"><code id="ob-url"></code><button type="button" class="btn small" id="ob-copy-url">Copy URL</button></div>
+
+        <div class="obf-pane obf-out-pane" id="ob-out-pane">
+          <div class="pane-head">
+            <span class="pane-title">Obfuscated output</span>
+            <span class="char-count dim" id="ob-meta">waiting for input</span>
+          </div>
+          <pre id="ob-out">-- obfuscated script appears here.</pre>
+          <div class="pane-foot out-foot">
+            <div class="editor-tools">
+              <button type="button" class="btn small" id="ob-dl" disabled>Download .lua</button>
+              <button type="button" class="btn ghost small" id="ob-up" disabled>Upload as link</button>
+            </div>
+            <button type="button" class="btn ghost small" id="ob-copy-out" disabled>Copy output</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="ob-link" class="obf-link" hidden>
+        <div>
+          <p class="eyebrow">Short link ready</p>
+          <p class="dim">Browsers get a 404 page. Executors run the script with this loadstring.</p>
+        </div>
+        <div class="obf-link-row">
+          <span class="field-label">URL</span>
+          <div class="linkrow">
+            <code id="ob-url"></code>
+            <button type="button" class="btn small" id="ob-copy-url">Copy URL</button>
+          </div>
+        </div>
+        <div class="obf-link-row">
+          <span class="field-label">Loadstring</span>
           <pre id="ob-ls"></pre>
-          <div class="cta-row left"><button type="button" class="btn small" id="ob-copy-ls">Copy loadstring</button></div>
+          <div class="cta-row left tight">
+            <button type="button" class="btn small" id="ob-copy-ls">Copy loadstring</button>
+          </div>
         </div>
       </div>
     </section>
@@ -229,6 +284,6 @@
   <p>lime.purrguy.me · <a href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">discord.gg/rz6ZtCajSW</a></p>
 </footer>
 
-<script src="/dashboard.js?v=2.5"></script>
+<script src="/dashboard.js?v=2.6"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://lime.purrguy.me/api/docs/">
 <title>LimeVM API reference</title>
 <link rel="icon" href="/logo.png" type="image/png">
-<link rel="stylesheet" href="/style.css?v=3.1">
+<link rel="stylesheet" href="/style.css?v=3.2">
 </head>
 <body>
 
@@ -168,7 +168,7 @@ curl -s -X POST https://lime.purrguy.me/api/v2/obfuscate \
 
     <h3 id="run">Running hosted scripts</h3>
     <p>Short links return raw Lua to executors/loadstrings; a normal browser visit gets a 404 page:</p>
-    <div class="win"><div class="bar"><i></i><i></i><i></i><span>fetch.lua</span></div><pre>loadstring(game:HttpGet("https://lime.purrguy.me/s/SLUG?raw=1"))()</pre></div>
+    <div class="win"><div class="bar"><i></i><i></i><i></i><span>fetch.lua</span></div><pre>loadstring(game:HttpGet("https://lime.purrguy.me/s/SLUG"))()</pre></div>
     <p class="note">Fetching a link needs no authentication. Uploading, deleting and every obfuscation endpoint do.</p>
 
     <p class="note">Need account plans, the app or the Discord bot? See the <a href="/docs/">general docs</a>.</p>

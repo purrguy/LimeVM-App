@@ -129,7 +129,19 @@ window.addEventListener('load', function () {
     });
     try {
       var oo = document.getElementById('ob-out');
-      if (oo) oo.textContent = '-- your zesty output lands here…';
+      if (oo) oo.textContent = '-- obfuscated script appears here.';
+      var op = document.getElementById('ob-out-pane');
+      if (op) op.classList.remove('has-output');
+      ['ob-dl', 'ob-up', 'ob-copy-out'].forEach(function (id) {
+        var b = document.getElementById(id);
+        if (b) b.disabled = true;
+      });
+      var om = document.getElementById('ob-meta');
+      if (om) om.textContent = 'waiting for input';
+      var ol = document.getElementById('ob-link');
+      if (ol) ol.hidden = true;
+      var olft = document.getElementById('ob-left');
+      if (olft) olft.textContent = '';
     } catch (e) {}
     var fresh = document.getElementById('key-fresh');
     if (fresh) { fresh.hidden = true; fresh.textContent = ''; }
@@ -263,11 +275,38 @@ window.addEventListener('load', function () {
   var obLink = document.getElementById('ob-link');
   var obUrl = document.getElementById('ob-url');
   var obLs = document.getElementById('ob-ls');
+  var obCopyOut = document.getElementById('ob-copy-out');
+  var obMeta = document.getElementById('ob-meta');
+  var obOutPane = document.getElementById('ob-out-pane');
+  var obPresetHint = document.getElementById('ob-preset-hint');
   var lastOutput = '', lastSeed = 0, lastInChars = 0, busy = false, upBusy = false;
+
+  var PRESET_NOTES = {
+    fast: 'Smallest, fastest output',
+    balanced: 'Solid size and protection',
+    secure: 'Maximum protection, larger output'
+  };
+  var presetBtns = Array.prototype.slice.call(
+    document.querySelectorAll('#ob-preset-seg [data-preset]'));
+  function selectPreset(name) {
+    if (!PRESET_NOTES[name]) name = 'balanced';
+    obPreset.value = name;
+    presetBtns.forEach(function (b) {
+      var on = b.getAttribute('data-preset') === name;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (obPresetHint) obPresetHint.textContent = PRESET_NOTES[name];
+  }
+  presetBtns.forEach(function (b) {
+    b.addEventListener('click', function () { selectPreset(b.getAttribute('data-preset')); });
+  });
+  obPreset.addEventListener('change', function () { selectPreset(obPreset.value); });
+  selectPreset(obPreset.value);
 
   obIn.addEventListener('input', function () {
     var n = obIn.value.length;
-    obCount.textContent = n + ' / ' + MAX_CHARS;
+    obCount.textContent = n.toLocaleString() + ' / ' + MAX_CHARS.toLocaleString();
     obCount.style.color = n > MAX_CHARS ? '#ff7ad9' : '';
   });
   obFile.addEventListener('change', function () {
@@ -289,6 +328,10 @@ window.addEventListener('load', function () {
   var obLoad = document.getElementById('ob-load');
   var obDel = document.getElementById('ob-del');
   var obSaveInfo = document.getElementById('ob-saveinfo');
+  var savedMenu = document.querySelector('.saved-menu');
+  document.addEventListener('click', function (e) {
+    if (savedMenu && savedMenu.open && !savedMenu.contains(e.target)) savedMenu.open = false;
+  });
 
   function loadSavedList() {
     try { return JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); } catch (e) { return []; }
@@ -372,6 +415,7 @@ window.addEventListener('load', function () {
     obIn.value = txt;
     obIn.dispatchEvent(new Event('input'));
     obSaveInfo.textContent = 'Loaded "' + entry.name + '".';
+    if (savedMenu) savedMenu.open = false;
   });
   if (obDel) obDel.addEventListener('click', function () {
     var idx = parseInt(obSaved.value, 10);
@@ -382,6 +426,7 @@ window.addEventListener('load', function () {
     storeSavedList(list);
     refreshSavedSelect();
     obSaveInfo.textContent = 'Deleted "' + name + '".';
+    if (savedMenu) savedMenu.open = false;
   });
   refreshSavedSelect();
   async function autoSaveScript(text) {
@@ -425,18 +470,29 @@ window.addEventListener('load', function () {
     obBtn.disabled = true;
     obDl.disabled = true;
     obUp.disabled = true;
-    obOut.textContent = 'squeezing… (big scripts take a few seconds)';
-    api('POST', '/api/web-obfuscate', { source: src, account_token: session.token, preset: obPreset.value }).then(function (r) {
+    obCopyOut.disabled = true;
+    obOutPane.classList.remove('has-output');
+    obLink.hidden = true;
+    obOut.textContent = '-- squeezing… (big scripts take a few seconds)';
+    if (obMeta) obMeta.textContent = 'working…';
+    var presetUsed = obPreset.value;
+    api('POST', '/api/web-obfuscate', { source: src, account_token: session.token, preset: presetUsed }).then(function (r) {
       lastOutput = r.output;
       lastSeed = r.seed;
       lastInChars = src.length;
       obUp.disabled = false;
+      obCopyOut.disabled = false;
       obLink.hidden = true;
       var shown = r.output.length > 8000
         ? r.output.slice(0, 8000) + '\n-- … [' + r.out_chars + ' chars total, seed ' + r.seed + ' — hit Download]'
         : r.output;
       obOut.textContent = shown;
+      obOutPane.classList.add('has-output');
       obDl.disabled = false;
+      if (obMeta) {
+        obMeta.textContent = 'seed ' + r.seed + ' · ' +
+          Number(r.out_chars).toLocaleString() + ' chars · ' + (r.preset || presetUsed);
+      }
       obLeft.textContent = (r.unlimited
         ? 'unlimited squeezes on your plan'
         : r.left_today > 0
@@ -447,6 +503,7 @@ window.addEventListener('load', function () {
       autoSaveScript(src);
     }, function (e) {
       obOut.textContent = '-- ' + (FRIENDLY[e.code] || ('failed: ' + e.code)) + (e.detail ? ' ' + e.detail : '');
+      if (obMeta) obMeta.textContent = 'not created';
       if (e.code === 'unauthorized') { lockSession(); }
     }).then(function () { busy = false; obBtn.disabled = false; });
   });
@@ -475,11 +532,15 @@ window.addEventListener('load', function () {
   document.getElementById('ob-copy-ls').addEventListener('click', function () {
     copyText(obLs.textContent, this, 0);
   });
+  if (obCopyOut) obCopyOut.addEventListener('click', function () {
+    if (lastOutput) copyText(lastOutput, this, 0);
+  });
   obUp.addEventListener('click', function () {
     if (upBusy || !lastOutput) return;
     upBusy = true;
     obUp.disabled = true;
     obUp.textContent = 'Uploading…';
+    obLink.hidden = true;
     api('POST', '/api/scripts', { source: lastOutput, title: 'dashboard seed ' + lastSeed, in_chars: lastInChars }, session.token).then(function (r) {
       obUrl.textContent = r.url;
       obLs.textContent = r.loadstring;
