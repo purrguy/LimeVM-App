@@ -99,8 +99,8 @@
     </ul>
 
     <h3 id="links">Script links</h3>
-    <p>Upload any script and LimeVM returns a short URL such as <code>https://lime.purrguy.me/s/AB12CD</code>. Run it in an executor with:</p>
-    <div class="win"><div class="bar"><i></i><i></i><i></i><span>loadstring</span></div><pre>loadstring(game:HttpGet("https://lime.purrguy.me/s/AB12CD"))()</pre></div>
+    <p>Upload any script and LimeVM returns a short URL such as <code>https://lime.purrguy.me/s/AB12CD</code>. Opening the plain link in a browser shows a 404 page; run it in an executor with the loadstring instead:</p>
+    <div class="win"><div class="bar"><i></i><i></i><i></i><span>loadstring</span></div><pre>loadstring(game:HttpGet("https://lime.purrguy.me/s/AB12CD?raw=1"))()</pre></div>
     <ul>
       <li>Free accounts: 3 uploads/day, links expire after 5 days.</li>
       <li>Paid accounts: 20 uploads/day, links never expire.</li>

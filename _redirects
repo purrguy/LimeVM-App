@@ -1,7 +1,7 @@
 # NOTE: do NOT add a "/dashboard /dashboard.html 200" rewrite — the edge
 # already strips .html itself, and the two fight into an infinite 308 loop.
-# Extensionless URLs resolve natively; this file only keeps the /s/* proxy.
-/s/* https://purrguy.pythonanywhere.com/s/:splat 200
+# Extensionless URLs resolve natively. /s/* is handled by
+# functions/s/[[path]].js (browser 404 cloak + executor proxy).
 
 # The API reference moved to /api/docs/.
 /docs/api/ /api/docs/ 301
