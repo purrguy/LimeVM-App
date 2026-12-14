@@ -74,12 +74,29 @@ pre {
 .nav .logo {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   margin-right: auto;
   color: var(--text);
   font-size: 17px;
   font-weight: 700;
+  text-decoration: none;
 }
+.nav .logo:hover { text-decoration: none; }
+.logo-mark {
+  display: block;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+}
+.logo-mark.big { width: 44px; height: 44px; }
+.nav .btn { white-space: nowrap; }
+.page-links {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.page-links a { color: var(--muted); }
+.page-links a:hover { color: var(--text); }
 .nav nav { display: flex; gap: 14px; flex-wrap: wrap; }
 .nav nav a { color: var(--muted); font-size: 14px; }
 .nav nav a:hover { color: var(--text); text-decoration: none; }
@@ -114,11 +131,22 @@ pre {
 .btn.discord { border-color: #5865f2; color: #b9c0ff; }
 .btn.discord:hover { border-color: #7b8cff; color: #fff; }
 .btn.small { padding: 5px 9px; font-size: 12px; }
+.linkbtn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--lime);
+  font: 13px var(--sans);
+  cursor: pointer;
+  text-align: left;
+}
+.linkbtn:hover { text-decoration: underline; }
 .cta-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .cta-row.left { justify-content: flex-start; }
 
 /* landing */
-.hero { max-width: 920px; margin: 0 auto; padding: 64px 20px 40px; }
+.hero { max-width: 920px; margin: 0 auto; padding: 48px 20px 36px; }
+.hero-logo { display: block; width: 64px; height: 64px; margin-bottom: 18px; }
 .hero .sub, .hero .lede { max-width: 620px; color: var(--muted); font-size: 16px; }
 .hero h1 .hl { color: var(--lime); }
 .verline { color: var(--muted); font-size: 13px; margin-top: 18px; }
@@ -233,7 +261,7 @@ footer {
   color: var(--muted);
   font-size: 13px;
 }
-footer .logo { color: var(--text); font-weight: 700; margin-bottom: 10px; }
+footer .logo { display: flex; align-items: center; gap: 8px; color: var(--text); font-weight: 700; margin-bottom: 10px; }
 .foot-grid { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 10px; }
 .foot-grid a { color: var(--muted); }
 

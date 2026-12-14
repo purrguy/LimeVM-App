@@ -5,14 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Download the LimeVM app for Windows.">
 <title>Download LimeVM</title>
-<link rel="stylesheet" href="style.css?v=3.0">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=3.1">
 </head>
 <body>
 
 <header class="nav">
-  <div class="logo"><a href="index.html" style="color:inherit;text-decoration:none"><span class="lime-dot"></span> LimeVM</a></div>
-  <nav><a href="index.html#features">Features</a><a href="/docs/">Docs</a><a href="dashboard.html">Dashboard</a><a href="index.html#pricing">Pricing</a></nav>
-  <a class="btn discord" href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">Join Discord</a>
+  <a class="logo" href="/index.html"><img class="logo-mark" src="/logo.svg" alt=""> LimeVM</a>
+  <nav>
+    <a href="/index.html#pricing">Pricing</a>
+    <a href="/docs/">Docs</a>
+    <a href="/api/docs/">API</a>
+    <a href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">Discord</a>
+  </nav>
+  <a class="btn" href="/dashboard.html">Open dashboard</a>
 </header>
 
 <section class="panel solo">
@@ -20,11 +26,10 @@
   <p class="center dim">One file, no installer. Windows 10/11, ~13MB.</p>
   <div class="dl-card">
     <div class="dl-ver" id="dl-ver">LimeVM v2.1.0</div>
-    <div class="cta-row">
+    <div class="cta-row" style="justify-content:center">
       <a class="btn big" id="dl-gh" href="https://github.com/purrguy/LimeVM-App/releases/download/v2.1.0/LimeVM.exe">Download .exe</a>
-      <a class="btn ghost" href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">Mirror on Discord</a>
     </div>
-    <p class="note">No login needed — same file on Discord if GitHub is slow.</p>
+    <p class="note">No login needed. <a href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">Mirror on Discord</a> if GitHub is slow.</p>
     <div class="sha">sha256<br><code id="dl-sha">9FF4F1A8A23EAEC066CA35F5D0C8A02129F8482FD0CEC7EA9E12F3BE19DACBC4</code></div>
     <p class="note" id="dl-notes">Tabbed app with accounts, HWID-bound licenses, Discord daily obfuscation.</p>
   </div>
@@ -37,7 +42,7 @@
 </section>
 
 <footer>
-  <div class="logo"><span class="lime-dot"></span> LimeVM</div>
+  <div class="logo"><img class="logo-mark" src="/logo.svg" alt=""> LimeVM</div>
   <p><a href="index.html">← back to lime.purrguy.me</a></p>
 </footer>
 
