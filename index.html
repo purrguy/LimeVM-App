@@ -3,250 +3,168 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="LimeVM — a custom register-VM obfuscator for Lua and Luau. Per-build VM, packed bytecode, encrypted constants and fast/balanced/secure presets.">
-<meta name="theme-color" content="#070907">
-<meta property="og:title" content="LimeVM — Lua obfuscator with bite">
-<meta property="og:description" content="Register-VM obfuscation for Lua and Luau: per-build metamorphic VM, packed bytecode, encrypted constants, integrity tripwires.">
+<meta name="description" content="LimeVM — a register-VM obfuscator for Lua and Luau. Fresh per-build VM, encrypted constants and fast, balanced or secure presets.">
+<meta name="theme-color" content="#0a0c0a">
+<meta property="og:title" content="LimeVM — Lua &amp; Luau obfuscator">
+<meta property="og:description" content="Register-VM protection for Lua and Luau. Web dashboard, API and Windows app.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lime.purrguy.me/">
 <link rel="canonical" href="https://lime.purrguy.me/">
-<title>LimeVM — Lua obfuscator with bite</title>
-<link rel="stylesheet" href="/style.css?v=2.4">
+<title>LimeVM — Lua &amp; Luau obfuscator</title>
+<link rel="stylesheet" href="/style.css?v=3.0">
 </head>
 <body>
-<div class="blobs" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
 
 <header class="nav">
   <div class="logo"><span class="lime-dot"></span> LimeVM</div>
-  <span class="acct" id="acct-area"><button type="button" class="btn small" id="acct-btn">Log in</button></span>
-  <a class="btn ghost" href="/docs/">Docs</a>
-  <a class="btn ghost" href="dashboard.html">Dashboard</a>
-  <a class="btn discord" href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">Join Discord</a>
+  <nav>
+    <a href="#features">Features</a>
+    <a href="#presets">Presets</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+    <a href="/docs/">Docs</a>
+    <a href="/api/docs/">API</a>
+    <a href="/dashboard.html">Dashboard</a>
+    <a class="btn small" href="download.html">Download</a>
+  </nav>
 </header>
 
-<section class="hero">
-  <div class="hero-lime" aria-hidden="true">
-    <div class="slice"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  </div>
-  <p><span class="eyebrow">Register-VM · Lua &amp; Luau</span></p>
-  <h1>Squeeze your Lua <span class="hl">dry.</span></h1>
-  <p class="sub">LimeVM is a custom register-VM obfuscator for Lua &amp; Luau.
-     Every build gets a fresh-shuffled ISA, packed bytecode, encrypted constants
-     and a scrambled dispatch — no two outputs look alike.</p>
-  <div class="cta-row">
-    <a class="btn big" href="#/download">Get LimeVM</a>
-    <a class="btn ghost" href="dashboard.html">Open dashboard</a>
-  </div>
-  <p class="verline"><code>v2.2.0</code> <span class="dim">— packed bytecode, presets · web + API</span></p>
-  <div class="badges">
-    <span>byte-identical differential tests</span>
-    <span>per-build metamorphic VM</span>
-    <span>packed bytecode · 2.9–3.9× source</span>
-  </div>
-  <div class="stats reveal">
-    <div class="stat"><b>21/21</b><span>differential tests</span></div>
-    <div class="stat"><b>140+</b><span>real scripts</span></div>
-    <div class="stat"><b>0</b><span>plaintext leftovers</span></div>
-    <div class="stat"><b>∞</b><span>Lifetime squeezes</span></div>
-  </div>
-</section>
-
-<div class="marquee"><div class="track">
-  <span>fresh opcode map every build • </span><span>packed bytecode • </span><span>encrypted constants • </span><span>scrambled dispatch • </span><span>integrity tripwires • </span><span>no plaintext leftovers • </span>
-  <span>fresh opcode map every build • </span><span>packed bytecode • </span><span>encrypted constants • </span><span>scrambled dispatch • </span><span>integrity tripwires • </span><span>no plaintext leftovers • </span>
-</div></div>
-
-<nav class="tabs" id="tabs">
-  <a href="#/features" data-tab="features">Features</a>
-  <a href="#/presets" data-tab="presets">Presets</a>
-  <a href="#/download" data-tab="download">Download</a>
-  <a href="#/pricing" data-tab="pricing">Pricing</a>
-  <a href="#/api" data-tab="api">API</a>
-  <a href="#/faq" data-tab="faq">FAQ</a>
-</nav>
-
-<main id="panels">
-<section class="panel" data-panel="features">
-  <p class="center"><span class="eyebrow">Why LimeVM</span></p>
-  <h2>Why it's sour for reversers</h2>
-  <div class="cards">
-    <div class="card reveal"><div class="emoji">🎲</div><h3>Metamorphic VM</h3><p>A fresh VM every build: opcode numbers, operand biases, handler spellings and dispatcher shape are re-rolled from your seed. Signature tools starve.</p></div>
-    <div class="card reveal"><div class="emoji">🔒</div><h3>Encrypted everything</h3><p>Strings, numbers and globals live as rotate+xor ciphertext, split into chunks. The decoder key stream never repeats.</p></div>
-    <div class="card reveal"><div class="emoji">🪤</div><h3>Integrity tripwires</h3><p>Every proto carries a checksum. Patch one byte and the program refuses to run instead of computing garbage.</p></div>
-  </div>
-  <div class="cards">
-    <div class="card reveal"><div class="emoji">⚡</div><h3>Byte-identical output</h3><p>Original and obfuscated scripts are diffed on a 21-case corpus. Same stdout, same side effects, same errors.</p></div>
-    <div class="card reveal"><div class="emoji">📦</div><h3>Packed bytecode</h3><p>Compiled bytecode ships as packed blobs, not a plain opcode stream. Large scripts land around 2.9–3.9× source instead of 4–5× — smaller files, less to scan. Small files are dominated by the fixed ~11 KB loader.</p></div>
-    <div class="card reveal"><div class="emoji">🛡️</div><h3>Quiet fail-safe</h3><p>Dump tooling gets a neutral failure instead of a payload. No banners, no taunts, nothing worth screenshotting.</p></div>
-  </div>
-  <p class="note">Three presets — <a href="#/presets">fast, balanced and secure</a> — one engine.</p>
-</section>
-
-<section class="panel" data-panel="presets" hidden>
-  <p class="center"><span class="eyebrow">Presets</span></p>
-  <h2>Pick your squeeze</h2>
-  <p class="center dim">Same engine, three trade-offs. Every preset produces packed bytecode and a per-build VM — only size, speed and protection change. <b>balanced</b> is the default.</p>
-  <div class="cards">
-    <div class="card reveal">
-      <div class="emoji">⚡</div>
-      <h3>fast</h3>
-      <p>Smallest and fastest output — for size caps and hot paths.</p>
-      <ul class="feature-list">
-        <li>compact constants</li>
-        <li>optimized dispatch</li>
-        <li>no decoys</li>
-      </ul>
-    </div>
-    <div class="card reveal">
-      <div class="emoji">⚖️</div>
-      <h3>balanced <span class="dim">· default</span></h3>
-      <p>Fresh randomization every build, with a strong protection/size balance.</p>
-      <ul class="feature-list">
-        <li>per-build randomized</li>
-        <li>the default pick</li>
-        <li>less overhead than secure</li>
-      </ul>
-    </div>
-    <div class="card reveal">
-      <div class="emoji">🛡️</div>
-      <h3>secure</h3>
-      <p>Maximum protection for code you expect people to attack.</p>
-      <ul class="feature-list">
-        <li>strict constant encoding</li>
-        <li>layered dispatch</li>
-        <li>extra decoys</li>
-        <li>minimal plaintext lifetime</li>
-      </ul>
-    </div>
-  </div>
-  <p class="note">size cap or speed first → <b>fast</b> · not sure → <b>balanced</b> · maximum protection → <b>secure</b>. All three keep script behaviour identical.</p>
-</section>
-
-<section class="panel" data-panel="download" hidden>
-  <p class="center"><span class="eyebrow">Download</span></p>
-  <h2>Grab the app</h2>
-  <p class="center dim">Windows GUI: dashboard, history, themes, Discord login. Free accounts obfuscate up to 3000 chars per script. No install — download and run.</p>
-  <div class="dl-card reveal">
-    <div class="dl-ver" id="dl-ver">LimeVM v2.1.0</div>
+<main>
+  <section class="hero">
+    <p class="eyebrow">Lua &amp; Luau obfuscator</p>
+    <h1>Protection that stays out of your way.</h1>
+    <p class="lede">A register-VM obfuscator for Lua and Luau. Every build gets a fresh VM, encrypted constants and a clean loader — fast, balanced or secure.</p>
     <div class="cta-row">
-      <a class="btn big" id="dl-btn" href="download.html">Download page</a>
-      <a class="btn ghost" href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">Get it on Discord</a>
+      <a class="btn big" href="/dashboard.html">Obfuscate in browser</a>
+      <a class="btn ghost" href="download.html">Download for Windows</a>
     </div>
-    <p class="note">Windows 10/11 · ~13MB single file · <span id="dl-sha">sha256 on the download page</span></p>
-  </div>
-  <div class="steps">
-    <div class="card reveal"><h3>1. Download</h3><p>Grab the exe from GitHub or Discord. One file, nothing to install.</p></div>
-    <div class="card reveal"><h3>2. Make an account</h3><p>Register in the app (or up top on this site) — even free runs need one.</p></div>
-    <div class="card reveal"><h3>3. Squeeze</h3><p>Paste Lua, hit Obfuscate. Lifetime unlocks unlimited size and unlimited runs.</p></div>
-  </div>
-</section>
+    <p class="verline"><code>web + API live</code> · desktop app 2.1.0</p>
+  </section>
 
-<section class="panel" data-panel="pricing" hidden>
-  <p class="center"><span class="eyebrow">Pricing</span></p>
-  <h2>Pick your ripeness</h2>
-  <div class="cards plans">
-    <div class="card reveal">
-      <h3>Week</h3><div class="price">$4.99</div>
-      <p>Full obfuscator for 7 days.</p>
-      <ul class="feature-list">
-        <li>20 obfuscations / day</li>
-        <li>All presets, app + dashboard</li>
-        <li>Discord perks</li>
-      </ul>
-      <a class="btn ghost" href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">Buy on Discord</a>
+  <section id="features" class="section">
+    <h2>Built for protection</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Fresh VM every build</h3>
+        <p>Opcodes, layout and runtime structure are regenerated per build, so signatures do not transfer.</p>
+      </div>
+      <div class="card">
+        <h3>Encrypted constants</h3>
+        <p>Strings, numbers and globals stay encrypted and are only decoded when the code needs them.</p>
+      </div>
+      <div class="card">
+        <h3>Three presets</h3>
+        <p>Fast for size, balanced for everyday use, secure when reverse-engineering cost matters most.</p>
+      </div>
+      <div class="card">
+        <h3>Lua &amp; Luau</h3>
+        <p>Handles modern Luau syntax, including if-expressions, floor division and generalized iteration.</p>
+      </div>
     </div>
-    <div class="card reveal">
-      <h3>Month</h3><div class="price">$9.99</div>
-      <p>Full obfuscator for 30 days. Best for active projects.</p>
-      <ul class="feature-list">
-        <li>20 obfuscations / day</li>
-        <li>All presets, app + dashboard</li>
-        <li>Discord perks</li>
-      </ul>
-      <a class="btn ghost" href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">Buy on Discord</a>
-    </div>
-    <div class="card reveal">
-      <h3>Year</h3><div class="price">$21.99</div>
-      <p>Full obfuscator for 365 days. Set and forget.</p>
-      <ul class="feature-list">
-        <li>20 obfuscations / day</li>
-        <li>All presets + CLI</li>
-        <li>Priority seeds</li>
-      </ul>
-      <a class="btn ghost" href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">Buy on Discord</a>
-    </div>
-    <div class="card hot reveal">
-      <div class="pop">BEST VALUE</div>
-      <h3>Lifetime</h3><div class="price">$38.99</div>
-      <p>Pay once. Every future LimeVM version, forever.</p>
-      <ul class="feature-list">
-        <li><b>Unlimited</b> obfuscations — no daily cap</li>
-        <li>Every future version included</li>
-        <li>All presets, CLI and priority seeds</li>
-        <li>Never expires</li>
-      </ul>
-      <a class="btn" href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">Buy on Discord</a>
-    </div>
-  </div>
-  <p class="note">Buy in Discord — open a ticket and staff activate the plan on your linked account. Lifetime never resets to a daily limit.</p>
-</section>
+  </section>
 
-<section class="panel" data-panel="api" hidden>
-  <p class="center"><span class="eyebrow">Developers</span></p>
-  <h2>API</h2>
-  <p class="center dim">Automate uploads and obfuscation. Auth: <code>Authorization: Bearer &lt;session token&gt;</code> from login. Quotas reset midnight UTC. Full reference: <a href="/api/docs/">api docs</a>.</p>
-  <div class="win"><div class="bar"><i></i><i></i><i></i><span>upload.sh</span></div><pre id="api-doc1"></pre></div>
-  <div class="win"><div class="bar"><i></i><i></i><i></i><span>obfuscate.sh</span></div><pre id="api-doc2"></pre></div>
-  <div class="win"><div class="bar"><i></i><i></i><i></i><span>fetch.lua</span></div><pre id="api-doc3"></pre></div>
-  <div class="win"><div class="bar"><i></i><i></i><i></i><span>private-api.sh</span></div><pre id="api-doc4"></pre></div>
-  <p class="note">Short links: free 3/day, 5-day expiry · paid 20/day, never expire · same script twice returns the existing link · <code>GET /s/&lt;slug&gt;</code> serves raw Lua · dashboard obfuscator: 300k chars, 2/day (unlimited on Lifetime).<br><b>Private API</b> <code>POST /api/v2/obfuscate</code>: Bearer key, no daily quota, up to 1M chars, raw or JSON body. <a href="/api/docs/">Full reference →</a></p>
-</section>
+  <section id="presets" class="section">
+    <h2>Presets</h2>
+    <div class="table-wrap">
+      <table class="api">
+        <thead><tr><th>Preset</th><th>Best for</th><th>Details</th></tr></thead>
+        <tbody>
+          <tr><td><code>fast</code></td><td>Size caps, hot paths</td><td>Smallest and fastest output, minimal overhead.</td></tr>
+          <tr><td><code>balanced</code></td><td>Almost everything</td><td>Fresh randomization with a solid size/protection balance. Default.</td></tr>
+          <tr><td><code>secure</code></td><td>Hostile targets</td><td>Maximum protection. Slower and larger, by design.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">All presets keep script behaviour identical. You choose the trade-off.</p>
+  </section>
 
-<section class="panel" data-panel="faq" hidden>
-  <p class="center"><span class="eyebrow">FAQ</span></p>
-  <h2>Sour questions</h2>
-  <div class="faq">
-    <details><summary>Will my script still run exactly the same?</summary><p>Yes. Every release passes 21 differential test cases (original vs obfuscated, byte-identical stdout) plus 140+ real-world scripts.</p></details>
-    <details><summary>Which preset should I use?</summary><p><b>balanced</b> unless you have a reason not to. Pick <b>fast</b> when output size or speed matters most, and <b>secure</b> for code you expect to be targeted.</p></details>
-    <details><summary>Can anyone reverse it?</summary><p>Honest answer: a determined expert with dynamic analysis can eventually lift any client-side VM. LimeVM's job is making that cost weeks instead of minutes — fresh ISA per build, encrypted constants, tripwires.</p></details>
-    <details><summary>How do accounts and activation work?</summary><p>Make a free account here or in the app (username + password, Discord linking supported). Buy a tier on Discord and staff activate you — your app and site both unlock. License files still work for offline-first setups.</p></details>
-    <details><summary>What does Lifetime actually include?</summary><p>Unlimited obfuscations with no daily cap, every future LimeVM version, all presets, CLI access and priority seeds. It never expires and never drops back to a daily limit.</p></details>
-    <details><summary>Does it work offline?</summary><p>Yes. Licenses verify offline for 14 days between check-ins; obfuscation itself never needs the internet.</p></details>
-    <details><summary>Is there really a free Discord obfuscator?</summary><p>Yes — <b>/obfuscate</b> in the Discord server, once per day, up to 3000 chars. Same engine, nerfed demo preset.</p></details>
-  </div>
-</section>
+  <section id="pricing" class="section">
+    <h2>Pricing</h2>
+    <div class="grid plans">
+      <div class="card">
+        <h3>Week</h3>
+        <div class="price">$4.99</div>
+        <p>7 days of full access.</p>
+        <ul class="feature-list">
+          <li>20 obfuscations per day</li>
+          <li>All presets</li>
+          <li>Web dashboard + app</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Month</h3>
+        <div class="price">$9.99</div>
+        <p>30 days of full access.</p>
+        <ul class="feature-list">
+          <li>20 obfuscations per day</li>
+          <li>All presets</li>
+          <li>Web dashboard + app</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Year</h3>
+        <div class="price">$21.99</div>
+        <p>365 days of full access.</p>
+        <ul class="feature-list">
+          <li>20 obfuscations per day</li>
+          <li>All presets + CLI</li>
+          <li>Priority seeds</li>
+        </ul>
+      </div>
+      <div class="card hot">
+        <div class="pop">BEST VALUE</div>
+        <h3>Lifetime</h3>
+        <div class="price">$38.99</div>
+        <p>Pay once. Keep access.</p>
+        <ul class="feature-list">
+          <li>Unlimited obfuscations</li>
+          <li>Every future version</li>
+          <li>All presets + CLI</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">Free accounts get 2 dashboard runs per day and scripts up to 3,000 characters. Paid plans raise both. Buy on <a href="https://discord.gg/rz6ZtCajSW">Discord</a> — staff activates your account.</p>
+  </section>
+
+  <section id="faq" class="section">
+    <h2>FAQ</h2>
+    <div class="faq">
+      <details>
+        <summary>Will my script still run the same?</summary>
+        <p>Yes. Output is tested against the original on differential cases and real scripts. Same output, same side effects, same errors.</p>
+      </details>
+      <details>
+        <summary>Which preset should I use?</summary>
+        <p><b>balanced</b> unless you have a reason not to. Use <b>fast</b> when size or speed matters, and <b>secure</b> for code you expect to be targeted.</p>
+      </details>
+      <details>
+        <summary>Can someone reverse it?</summary>
+        <p>Any client-side VM can eventually be lifted with enough time and dynamic analysis. The goal is making that cost high: fresh per-build structure, encrypted constants and integrity checks.</p>
+      </details>
+      <details>
+        <summary>Do I need the desktop app?</summary>
+        <p>No. The web dashboard and API run the same engine. The app is a convenience for Windows users and currently stays on 2.1.0.</p>
+      </details>
+      <details>
+        <summary>How do accounts and activation work?</summary>
+        <p>Make a free account on the dashboard. Buy a plan on Discord and staff activates it on your linked account. The same account works on the web, API and app.</p>
+      </details>
+    </div>
+  </section>
 </main>
 
 <footer>
   <div class="logo"><span class="lime-dot"></span> LimeVM</div>
   <div class="foot-grid">
-    <a href="dashboard.html">Dashboard</a>
+    <a href="/dashboard.html">Dashboard</a>
     <a href="/docs/">Docs</a>
     <a href="/api/docs/">API</a>
     <a href="download.html">Download</a>
-    <a href="index.html#/pricing">Pricing</a>
-    <a href="index.html#/presets">Presets</a>
-    <a href="index.html#/faq">FAQ</a>
     <a href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">Discord</a>
     <a href="https://github.com/purrguy/LimeVM-App/releases" target="_blank" rel="noopener">Releases</a>
   </div>
   <p>lime.purrguy.me · <a href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">discord.gg/rz6ZtCajSW</a></p>
 </footer>
 
-<div class="modal-back" id="auth-modal" hidden>
-  <div class="modal">
-    <h3 id="auth-title">Log in</h3>
-    <label>Username<input id="auth-user" autocomplete="username" maxlength="20"></label>
-    <label>Password<input id="auth-pass" type="password" autocomplete="current-password"></label>
-    <div class="err" id="auth-err"></div>
-    <div class="cta-row">
-      <button type="button" class="btn" id="auth-go">Log in</button>
-      <button type="button" class="btn ghost" id="auth-swap">Need an account? Register</button>
-    </div>
-    <button type="button" class="x" id="auth-x" aria-label="Close">✕</button>
-  </div>
-</div>
-
-<script src="app.js?v=2.5"></script>
 </body>
 </html>
