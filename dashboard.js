@@ -53,6 +53,10 @@ var FRIENDLY = {
   unauthorized: 'Session expired — log in again.',
   'obf-error': 'The engine rejected that script.',
   crash: 'The engine crashed on that input — try simplifying it.',
+  'bad-plan-code': 'That does not look like a plan code (format: ABCD-1234).',
+  'unknown-code': 'That plan code was not found.',
+  'code-used': 'That plan code has already been used.',
+  'code-expired': 'That plan code has expired.',
 };
 
 function esc(s) {
@@ -145,6 +149,10 @@ window.addEventListener('load', function () {
     } catch (e) {}
     var fresh = document.getElementById('key-fresh');
     if (fresh) { fresh.hidden = true; fresh.textContent = ''; }
+    var rm = document.getElementById('redeem-msg');
+    if (rm) { rm.textContent = ''; rm.style.color = ''; }
+    var rc = document.getElementById('redeem-code');
+    if (rc) rc.value = '';
     showLogin();
     setMode('login');
   }
@@ -608,6 +616,46 @@ window.addEventListener('load', function () {
   showApp = function () { _origShowApp(); loadKeys(); };
   var _origShowDTab = showDTab;
   showDTab = function (name) { _origShowDTab(name); if (name === 'api') loadKeys(); };
+  // ---------- plan redeem codes ----------
+  var redeemInput = document.getElementById('redeem-code');
+  var redeemBtn = document.getElementById('redeem-btn');
+  var redeemMsg = document.getElementById('redeem-msg');
+  function fmtTier(tier) {
+    return PLAN_NAMES[tier] || tier;
+  }
+  if (redeemBtn) {
+    redeemBtn.addEventListener('click', function () {
+      var code = (redeemInput.value || '').trim().toUpperCase();
+      if (!code) {
+        redeemMsg.textContent = 'Enter a plan code first.';
+        redeemMsg.style.color = '';
+        return;
+      }
+      redeemBtn.disabled = true;
+      redeemMsg.textContent = 'Redeeming…';
+      redeemMsg.style.color = '';
+      api('POST', '/api/plans/redeem', { code: code }, session.token).then(function (r) {
+        if (r.tier) session.tier = r.tier;
+        session.tier_expires = r.tier_expires || 0;
+        saveSession(session);
+        redeemInput.value = '';
+        var when = (r.tier === 'lifetime')
+          ? 'never expires'
+          : (r.tier_expires ? 'expires ' + new Date(r.tier_expires * 1000).toLocaleDateString() : 'no expiry');
+        redeemMsg.textContent = 'Plan activated: ' + fmtTier(r.tier) + ' — ' + when + '.';
+        redeemMsg.style.color = 'var(--lime)';
+        renderAcct();
+      }, function (e) {
+        redeemMsg.textContent = FRIENDLY[e.code] || ('Could not redeem: ' + e.code);
+        redeemMsg.style.color = '';
+        if (e.code === 'unauthorized') { lockSession(); }
+      }).then(function () { redeemBtn.disabled = false; });
+    });
+    redeemInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') redeemBtn.click();
+    });
+  }
+
   document.getElementById('api-doc1').textContent =
     'curl -s -X POST https://purrguy.pythonanywhere.com/api/scripts -H "X-API-Key: lm_YOUR_KEY" -H "Content-Type: application/json" -d \'{"source":"print(1)"}\'';
   document.getElementById('api-doc2').textContent =

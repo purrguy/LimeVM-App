@@ -6,3 +6,9 @@
 # The API reference moved to /api/docs/.
 /docs/api/ /api/docs/ 301
 /docs/api/* /api/docs/:splat 301
+
+# Desktop app removed: old download/activate links go to useful pages.
+/download / 301
+/download.html / 301
+/activate /dashboard 301
+/activate.html /dashboard 301

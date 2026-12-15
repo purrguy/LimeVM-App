@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://lime.purrguy.me/api/docs/">
 <title>LimeVM API reference</title>
 <link rel="icon" href="/logo.png" type="image/png">
-<link rel="stylesheet" href="/style.css?v=3.2">
+<link rel="stylesheet" href="/style.css?v=3.3">
 </head>
 <body>
 
@@ -43,7 +43,7 @@
     <p>Three ways to authenticate, depending on the endpoint:</p>
     <ul>
       <li><b>Session token</b> — returned by register/login, valid 30 days. Send <code>Authorization: Bearer &lt;token&gt;</code>. Best for the dashboard and personal scripts.</li>
-      <li><b>API key</b> — <code>lm_…</code>, created in the dashboard under <b>API keys</b> or in the app. Send it as <code>Authorization: Bearer lm_…</code> or <code>X-API-Key: lm_…</code>. Keys share your account's quotas.</li>
+      <li><b>API key</b> — <code>lm_…</code>, created in the dashboard under <b>API keys</b>. Send it as <code>Authorization: Bearer lm_…</code> or <code>X-API-Key: lm_…</code>. Keys share your account's quotas.</li>
       <li><b>Private key</b> — a fixed Bearer key for <code>POST /api/v2/obfuscate</code> only. No daily quota and a 1M-character limit.</li>
     </ul>
     <p>The full API key is shown <b>once</b> at creation. LimeVM stores only a hash, so a lost key cannot be recovered — revoke it and make a new one.</p>
@@ -53,36 +53,37 @@
       <table class="api">
         <thead><tr><th>Capability</th><th>Free</th><th>Paid (Week / Month / Year)</th><th>Lifetime</th></tr></thead>
         <tbody>
-          <tr><td>Obfuscate via app/API</td><td>3,000 chars</td><td>Full engine</td><td>Full engine</td></tr>
-          <tr><td>Obfuscations per day</td><td>3</td><td>20</td><td><b>Unlimited</b></td></tr>
-          <tr><td>Dashboard obfuscator</td><td>2/day, 300k chars</td><td>2/day, 300k chars</td><td><b>Unlimited</b>, 300k chars</td></tr>
-          <tr><td>Script uploads</td><td>3/day, 5-day links</td><td>20/day, permanent</td><td>20/day, permanent</td></tr>
-          <tr><td>Private API v2</td><td>—</td><td>—</td><td>Bearer key, 1M chars, no quota</td></tr>
+          <tr><td data-label="Capability">Obfuscate via API</td><td data-label="Free">3,000 chars</td><td data-label="Paid">Full engine</td><td data-label="Lifetime">Full engine</td></tr>
+          <tr><td data-label="Capability">Obfuscations per day</td><td data-label="Free">3</td><td data-label="Paid">20</td><td data-label="Lifetime"><b>Unlimited</b></td></tr>
+          <tr><td data-label="Capability">Dashboard obfuscator</td><td data-label="Free">2/day, 300k chars</td><td data-label="Paid">2/day, 300k chars</td><td data-label="Lifetime"><b>Unlimited</b>, 300k chars</td></tr>
+          <tr><td data-label="Capability">Script uploads</td><td data-label="Free">3/day, 5-day links</td><td data-label="Paid">20/day, permanent</td><td data-label="Lifetime">20/day, permanent</td></tr>
+          <tr><td data-label="Capability">Private API v2</td><td data-label="Free">—</td><td data-label="Paid">—</td><td data-label="Lifetime">Bearer key, 1M chars, no quota</td></tr>
         </tbody>
       </table>
     </div>
 
     <h3 id="endpoints">Endpoints</h3>
     <div class="table-wrap">
-      <table class="api">
+      <table class="api endpoints">
         <thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Purpose</th></tr></thead>
         <tbody>
-          <tr><td><span class="pill post">POST</span></td><td><code>/api/auth/register</code></td><td>—</td><td>Create an account, returns a session token.</td></tr>
-          <tr><td><span class="pill post">POST</span></td><td><code>/api/auth/login</code></td><td>—</td><td>Log in, returns a session token and tier.</td></tr>
-          <tr><td><span class="pill get">GET</span></td><td><code>/api/auth/me</code></td><td>Session</td><td>Profile: username, tier, expiry, linked Discord.</td></tr>
-          <tr><td><span class="pill post">POST</span></td><td><code>/api/auth/logout</code></td><td>Session</td><td>Invalidate the current token.</td></tr>
-          <tr><td><span class="pill post">POST</span></td><td><code>/api/auth/password</code></td><td>Session</td><td>Change password.</td></tr>
-          <tr><td><span class="pill post">POST</span></td><td><code>/api/obfuscate</code></td><td>Key / session</td><td>Obfuscate a script with your plan's limits.</td></tr>
-          <tr><td><span class="pill post">POST</span></td><td><code>/api/web-obfuscate</code></td><td>Session</td><td>Dashboard obfuscator (300k chars).</td></tr>
-          <tr><td><span class="pill get">GET</span></td><td><code>/api/web-history</code></td><td>Key / session</td><td>Recent dashboard squeezes.</td></tr>
-          <tr><td><span class="pill post">POST</span></td><td><code>/api/scripts</code></td><td>Key / session</td><td>Upload a script, get a short link.</td></tr>
-          <tr><td><span class="pill get">GET</span></td><td><code>/api/scripts</code></td><td>Key / session</td><td>List your uploaded scripts.</td></tr>
-          <tr><td><span class="pill del">DELETE</span></td><td><code>/api/scripts/&lt;slug&gt;</code></td><td>Key / session</td><td>Delete one of your links.</td></tr>
-          <tr><td><span class="pill get">GET</span></td><td><code>/s/&lt;slug&gt;</code></td><td>—</td><td>Raw Lua for executor/loadstring; browser visits get 404.</td></tr>
-          <tr><td><span class="pill post">POST</span></td><td><code>/api/keys</code></td><td>Session</td><td>Create an API key (shown once).</td></tr>
-          <tr><td><span class="pill get">GET</span></td><td><code>/api/keys</code></td><td>Session</td><td>List key prefixes and last use.</td></tr>
-          <tr><td><span class="pill del">DELETE</span></td><td><code>/api/keys/&lt;id&gt;</code></td><td>Session</td><td>Revoke a key.</td></tr>
-          <tr><td><span class="pill post">POST</span></td><td><code>/api/v2/obfuscate</code></td><td>Private key</td><td>No-quota private obfuscation, up to 1M chars.</td></tr>
+          <tr><td data-label="Method"><span class="pill post">POST</span></td><td data-label="Path"><code>/api/auth/register</code></td><td data-label="Auth">—</td><td data-label="Purpose">Create an account, returns a session token.</td></tr>
+          <tr><td data-label="Method"><span class="pill post">POST</span></td><td data-label="Path"><code>/api/auth/login</code></td><td data-label="Auth">—</td><td data-label="Purpose">Log in, returns a session token and tier.</td></tr>
+          <tr><td data-label="Method"><span class="pill get">GET</span></td><td data-label="Path"><code>/api/auth/me</code></td><td data-label="Auth">Session</td><td data-label="Purpose">Profile: username, tier, expiry, linked Discord.</td></tr>
+          <tr><td data-label="Method"><span class="pill post">POST</span></td><td data-label="Path"><code>/api/auth/logout</code></td><td data-label="Auth">Session</td><td data-label="Purpose">Invalidate the current token.</td></tr>
+          <tr><td data-label="Method"><span class="pill post">POST</span></td><td data-label="Path"><code>/api/auth/password</code></td><td data-label="Auth">Session</td><td data-label="Purpose">Change password.</td></tr>
+          <tr><td data-label="Method"><span class="pill post">POST</span></td><td data-label="Path"><code>/api/plans/redeem</code></td><td data-label="Auth">Session / key</td><td data-label="Purpose">Redeem a one-time plan code on your account.</td></tr>
+          <tr><td data-label="Method"><span class="pill post">POST</span></td><td data-label="Path"><code>/api/obfuscate</code></td><td data-label="Auth">Key / session</td><td data-label="Purpose">Obfuscate a script with your plan's limits.</td></tr>
+          <tr><td data-label="Method"><span class="pill post">POST</span></td><td data-label="Path"><code>/api/web-obfuscate</code></td><td data-label="Auth">Session</td><td data-label="Purpose">Dashboard obfuscator (300k chars).</td></tr>
+          <tr><td data-label="Method"><span class="pill get">GET</span></td><td data-label="Path"><code>/api/web-history</code></td><td data-label="Auth">Key / session</td><td data-label="Purpose">Recent dashboard squeezes.</td></tr>
+          <tr><td data-label="Method"><span class="pill post">POST</span></td><td data-label="Path"><code>/api/scripts</code></td><td data-label="Auth">Key / session</td><td data-label="Purpose">Upload a script, get a short link.</td></tr>
+          <tr><td data-label="Method"><span class="pill get">GET</span></td><td data-label="Path"><code>/api/scripts</code></td><td data-label="Auth">Key / session</td><td data-label="Purpose">List your uploaded scripts.</td></tr>
+          <tr><td data-label="Method"><span class="pill del">DELETE</span></td><td data-label="Path"><code>/api/scripts/&lt;slug&gt;</code></td><td data-label="Auth">Key / session</td><td data-label="Purpose">Delete one of your links.</td></tr>
+          <tr><td data-label="Method"><span class="pill get">GET</span></td><td data-label="Path"><code>/s/&lt;slug&gt;</code></td><td data-label="Auth">—</td><td data-label="Purpose">Raw Lua for executor/loadstring; browser visits get 404.</td></tr>
+          <tr><td data-label="Method"><span class="pill post">POST</span></td><td data-label="Path"><code>/api/keys</code></td><td data-label="Auth">Session</td><td data-label="Purpose">Create an API key (shown once).</td></tr>
+          <tr><td data-label="Method"><span class="pill get">GET</span></td><td data-label="Path"><code>/api/keys</code></td><td data-label="Auth">Session</td><td data-label="Purpose">List key prefixes and last use.</td></tr>
+          <tr><td data-label="Method"><span class="pill del">DELETE</span></td><td data-label="Path"><code>/api/keys/&lt;id&gt;</code></td><td data-label="Auth">Session</td><td data-label="Purpose">Revoke a key.</td></tr>
+          <tr><td data-label="Method"><span class="pill post">POST</span></td><td data-label="Path"><code>/api/v2/obfuscate</code></td><td data-label="Auth">Private key</td><td data-label="Purpose">No-quota private obfuscation, up to 1M chars.</td></tr>
         </tbody>
       </table>
     </div>
@@ -133,6 +134,14 @@ curl -s -X DELETE https://purrguy.pythonanywhere.com/api/scripts/AB12CD \
 curl -s -X DELETE https://purrguy.pythonanywhere.com/api/keys/KEY_ID \
   -H "Authorization: Bearer $TOKEN"</pre></div>
 
+    <h4>Redeem a plan code</h4>
+    <div class="win"><div class="bar"><i></i><i></i><i></i><span>redeem.sh</span></div><pre>curl -s -X POST https://purrguy.pythonanywhere.com/api/plans/redeem \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"code":"ABCD-1234"}'
+# → {"ok":true,"tier":"week","plan":"week",
+#    "tier_expires":1790000000,"username":"you"}</pre></div>
+    <p class="note">Codes are minted by staff with <code>POST /api/admin/plan-codes</code> (admin bearer) or the Discord <code>/grant</code> command. Each code works once.</p>
+
     <h3 id="private">Private API (v2)</h3>
     <p>A dedicated endpoint for trusted integrations. One fixed Bearer key, no daily quota, up to <b>1,000,000 characters</b> per call. Requests are audited in a private Discord channel (string count, account, masked key, time, IP).</p>
     <div class="win"><div class="bar"><i></i><i></i><i></i><span>private.sh</span></div><pre># plain text in → plain text out
@@ -154,14 +163,17 @@ curl -s -X POST https://lime.purrguy.me/api/v2/obfuscate \
       <table class="api">
         <thead><tr><th>Status</th><th>Code</th><th>Meaning</th></tr></thead>
         <tbody>
-          <tr><td>400</td><td><code>bad-username</code>, <code>bad-password</code></td><td>Username 3–20 chars (<code>A-Z 0-9 _ -</code>) or password under 6 chars.</td></tr>
-          <tr><td>400</td><td><code>too-big</code>, <code>source-too-big</code></td><td>Input exceeds your plan's character cap.</td></tr>
-          <tr><td>400</td><td><code>bad-preset</code></td><td>Unknown preset — use <code>fast</code>, <code>balanced</code> or <code>secure</code>.</td></tr>
-          <tr><td>401</td><td><code>unauthorized</code>, <code>bad-credentials</code></td><td>Missing/expired token, revoked key or wrong password.</td></tr>
-          <tr><td>404</td><td><code>unknown-script</code>, <code>unknown-user</code></td><td>Bad slug or account no longer exists.</td></tr>
-          <tr><td>409</td><td><code>taken</code></td><td>Username already registered.</td></tr>
-          <tr><td>429</td><td><code>daily-used</code>, <code>rate-limited</code></td><td>Quota reached (resets midnight UTC) or too many auth attempts.</td></tr>
-          <tr><td>500</td><td><code>internal</code></td><td>Engine failure — safe to retry once; report in Discord if it persists.</td></tr>
+          <tr><td data-label="Status">400</td><td data-label="Code"><code>bad-username</code>, <code>bad-password</code></td><td data-label="Meaning">Username 3–20 chars (<code>A-Z 0-9 _ -</code>) or password under 6 chars.</td></tr>
+          <tr><td data-label="Status">400</td><td data-label="Code"><code>too-big</code>, <code>source-too-big</code></td><td data-label="Meaning">Input exceeds your plan's character cap.</td></tr>
+          <tr><td data-label="Status">400</td><td data-label="Code"><code>bad-preset</code></td><td data-label="Meaning">Unknown preset — use <code>fast</code>, <code>balanced</code> or <code>secure</code>.</td></tr>
+          <tr><td data-label="Status">401</td><td data-label="Code"><code>unauthorized</code>, <code>bad-credentials</code></td><td data-label="Meaning">Missing/expired token, revoked key or wrong password.</td></tr>
+          <tr><td data-label="Status">400</td><td data-label="Code"><code>bad-plan-code</code></td><td data-label="Meaning">Plan code format is wrong (expected <code>ABCD-1234</code>).</td></tr>
+          <tr><td data-label="Status">404</td><td data-label="Code"><code>unknown-script</code>, <code>unknown-user</code>, <code>unknown-code</code></td><td data-label="Meaning">Bad slug, missing account, or unknown plan code.</td></tr>
+          <tr><td data-label="Status">409</td><td data-label="Code"><code>code-used</code></td><td data-label="Meaning">That plan code has already been redeemed.</td></tr>
+          <tr><td data-label="Status">410</td><td data-label="Code"><code>code-expired</code></td><td data-label="Meaning">That plan code is no longer valid.</td></tr>
+          <tr><td data-label="Status">409</td><td data-label="Code"><code>taken</code></td><td data-label="Meaning">Username already registered.</td></tr>
+          <tr><td data-label="Status">429</td><td data-label="Code"><code>daily-used</code>, <code>rate-limited</code></td><td data-label="Meaning">Quota reached (resets midnight UTC) or too many auth attempts.</td></tr>
+          <tr><td data-label="Status">500</td><td data-label="Code"><code>internal</code></td><td data-label="Meaning">Engine failure — safe to retry once; report in Discord if it persists.</td></tr>
         </tbody>
       </table>
     </div>
@@ -171,7 +183,7 @@ curl -s -X POST https://lime.purrguy.me/api/v2/obfuscate \
     <div class="win"><div class="bar"><i></i><i></i><i></i><span>fetch.lua</span></div><pre>loadstring(game:HttpGet("https://lime.purrguy.me/s/SLUG"))()</pre></div>
     <p class="note">Fetching a link needs no authentication. Uploading, deleting and every obfuscation endpoint do.</p>
 
-    <p class="note">Need account plans, the app or the Discord bot? See the <a href="/docs/">general docs</a>.</p>
+    <p class="note">Need account plans or the Discord bot? See the <a href="/docs/">general docs</a>.</p>
   </div>
 </section>
 
@@ -181,9 +193,7 @@ curl -s -X POST https://lime.purrguy.me/api/v2/obfuscate \
     <a href="/index.html">Home</a>
     <a href="/docs/">Docs</a>
     <a href="/dashboard.html">Dashboard</a>
-    <a href="/download.html">Download</a>
     <a href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">Discord</a>
-    <a href="https://github.com/purrguy/LimeVM-App/releases" target="_blank" rel="noopener">Releases</a>
   </div>
   <p>lime.purrguy.me · <a href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">discord.gg/rz6ZtCajSW</a></p>
 </footer>

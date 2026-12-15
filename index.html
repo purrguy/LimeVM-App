@@ -6,13 +6,13 @@
 <meta name="description" content="LimeVM — a register-VM obfuscator for Lua and Luau. Fresh per-build VM, encrypted constants and fast, balanced or secure presets.">
 <meta name="theme-color" content="#0a0c0a">
 <meta property="og:title" content="LimeVM — Lua &amp; Luau obfuscator">
-<meta property="og:description" content="Register-VM protection for Lua and Luau. Web dashboard, API and Windows app.">
+<meta property="og:description" content="Register-VM protection for Lua and Luau. Web dashboard and HTTP API.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lime.purrguy.me/">
 <link rel="canonical" href="https://lime.purrguy.me/">
 <link rel="icon" href="/logo.png" type="image/png">
 <title>LimeVM — Lua &amp; Luau obfuscator</title>
-<link rel="stylesheet" href="/style.css?v=3.2">
+<link rel="stylesheet" href="/style.css?v=3.3">
 </head>
 <body>
 
@@ -28,41 +28,102 @@
 </header>
 
 <main>
-  <section class="hero">
-    <img class="hero-logo" src="/logo.png" alt="LimeVM logo">
-    <p class="eyebrow">Lua &amp; Luau obfuscator</p>
-    <h1>Protection that stays out of your way.</h1>
-    <p class="lede">A register-VM obfuscator for Lua and Luau. Every build gets a fresh VM, encrypted constants and a clean loader — fast, balanced or secure.</p>
-    <div class="cta-row">
-      <a class="btn big" href="/dashboard.html">Open dashboard</a>
-      <a class="btn ghost" href="download.html">Download app</a>
+  <section class="home-hero">
+    <div class="home-hero-copy">
+      <img class="hero-logo" src="/logo.png" alt="LimeVM logo">
+      <p class="eyebrow">Lua &amp; Luau obfuscator</p>
+      <h1>Protection that stays out of your way.</h1>
+      <p class="lede">A register-VM obfuscator for Lua and Luau. Every build gets a fresh VM, encrypted constants and a clean loader — fast, balanced or secure.</p>
+      <div class="cta-row">
+        <a class="btn big" href="/dashboard.html">Open dashboard</a>
+        <a class="btn ghost" href="/docs/">Read the docs</a>
+      </div>
+      <ul class="hero-points">
+        <li>Fresh VM every build</li>
+        <li>Encrypted constants</li>
+        <li>Dashboard + HTTP API</li>
+      </ul>
+      <p class="verline">web + API live · engine v2.4</p>
+      <p class="page-links">
+        On this page:
+        <a href="#how">How it works</a> ·
+        <a href="#features">Features</a> ·
+        <a href="#presets">Presets</a> ·
+        <a href="#pricing">Pricing</a> ·
+        <a href="#faq">FAQ</a>
+      </p>
     </div>
-    <p class="verline">web + API live · desktop app 2.1.0</p>
-    <p class="page-links">
-      On this page:
-      <a href="#features">Features</a> ·
-      <a href="#presets">Presets</a> ·
-      <a href="#pricing">Pricing</a> ·
-      <a href="#faq">FAQ</a>
-    </p>
+
+    <div class="hero-demo" aria-hidden="true">
+      <div class="demo-top">
+        <span class="demo-dots"><i></i><i></i><i></i></span>
+        <span>build preview</span>
+      </div>
+      <div class="demo-body">
+        <div class="demo-label">script.lua</div>
+        <pre class="demo-code">local secret = "lime"
+print(secret)
+print("ready")</pre>
+        <div class="demo-arrow">↓ <span>obfuscate</span></div>
+        <div class="demo-label">protected.lua <span class="demo-chip">balanced</span></div>
+        <pre class="demo-out"><span class="demo-c">-- limevm obfuscator v2.4</span>
+local gx=table.unpack or unpack
+local qy,ic=pcall,getfenv
+local l1=(getgenv and getgenv())or _G
+local k={} ...
+<span class="demo-c">-- fresh build · seed 482913</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="section">
+    <div class="section-head">
+      <p class="eyebrow">How it works</p>
+      <h2>Three steps, no install</h2>
+      <p>Everything runs in your browser or over the API — there is no desktop app to download.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <span class="step-num">01</span>
+        <h3>Paste your script</h3>
+        <p>Drop in Lua or Luau, or load a <code>.lua</code> file from your machine.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">02</span>
+        <h3>Pick a preset</h3>
+        <p>Fast, Balanced or Secure. Balanced is the right default for almost everything.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">03</span>
+        <h3>Run it anywhere</h3>
+        <p>Copy, download or upload a cloaked short link and run it with loadstring.</p>
+      </div>
+    </div>
   </section>
 
   <section id="features" class="section">
-    <h2>Built for protection</h2>
+    <div class="section-head">
+      <p class="eyebrow">Features</p>
+      <h2>Built for protection</h2>
+    </div>
     <div class="grid">
-      <div class="card">
+      <div class="card feature-card">
+        <span class="kicker">01</span>
         <h3>Fresh VM every build</h3>
         <p>Opcodes, layout and runtime structure are regenerated per build, so signatures do not transfer.</p>
       </div>
-      <div class="card">
+      <div class="card feature-card">
+        <span class="kicker">02</span>
         <h3>Encrypted constants</h3>
         <p>Strings, numbers and globals stay encrypted and are only decoded when the code needs them.</p>
       </div>
-      <div class="card">
+      <div class="card feature-card">
+        <span class="kicker">03</span>
         <h3>Three presets</h3>
         <p>Fast for size, balanced for everyday use, secure when reverse-engineering cost matters most.</p>
       </div>
-      <div class="card">
+      <div class="card feature-card">
+        <span class="kicker">04</span>
         <h3>Lua &amp; Luau</h3>
         <p>Handles modern Luau syntax, including if-expressions, floor division and generalized iteration.</p>
       </div>
@@ -70,22 +131,28 @@
   </section>
 
   <section id="presets" class="section">
-    <h2>Presets</h2>
+    <div class="section-head">
+      <p class="eyebrow">Presets</p>
+      <h2>Pick your trade-off</h2>
+      <p>All presets keep script behaviour identical. Only size, speed and protection change.</p>
+    </div>
     <div class="table-wrap">
       <table class="api">
         <thead><tr><th>Preset</th><th>Best for</th><th>Details</th></tr></thead>
         <tbody>
-          <tr><td><code>fast</code></td><td>Size caps, hot paths</td><td>Smallest and fastest output, minimal overhead.</td></tr>
-          <tr><td><code>balanced</code></td><td>Almost everything</td><td>Fresh randomization with a solid size/protection balance. Default.</td></tr>
-          <tr><td><code>secure</code></td><td>Hostile targets</td><td>Maximum protection. Slower and larger, by design.</td></tr>
+          <tr><td data-label="Preset"><code>fast</code></td><td data-label="Best for">Size caps, hot paths</td><td data-label="Details">Smallest and fastest output, minimal overhead.</td></tr>
+          <tr><td data-label="Preset"><code>balanced</code></td><td data-label="Best for">Almost everything</td><td data-label="Details">Fresh randomization with a solid size/protection balance, no decoded bytecode image kept in memory. Default.</td></tr>
+          <tr><td data-label="Preset"><code>secure</code></td><td data-label="Best for">Hostile targets</td><td data-label="Details">Maximum protection. Slower and larger, by design.</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="note">All presets keep script behaviour identical. You choose the trade-off.</p>
   </section>
 
   <section id="pricing" class="section">
-    <h2>Pricing</h2>
+    <div class="section-head">
+      <p class="eyebrow">Pricing</p>
+      <h2>Simple plans</h2>
+    </div>
     <div class="grid plans">
       <div class="card">
         <h3>Week</h3>
@@ -94,7 +161,7 @@
         <ul class="feature-list">
           <li>20 obfuscations per day</li>
           <li>All presets</li>
-          <li>Web dashboard + app</li>
+          <li>Web dashboard + API</li>
         </ul>
       </div>
       <div class="card">
@@ -104,7 +171,7 @@
         <ul class="feature-list">
           <li>20 obfuscations per day</li>
           <li>All presets</li>
-          <li>Web dashboard + app</li>
+          <li>Web dashboard + API</li>
         </ul>
       </div>
       <div class="card">
@@ -132,12 +199,15 @@
     <p class="note">Free accounts get 2 dashboard runs per day and scripts up to 3,000 characters. Paid plans raise both.</p>
     <div class="cta-row">
       <a class="btn big" href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">Buy on Discord</a>
-      <span class="dim">Join the server, open a ticket, and staff activates your account.</span>
+      <span class="dim">Join the server, open a ticket, and staff applies the plan or sends you a one-time code to redeem in the dashboard.</span>
     </div>
   </section>
 
   <section id="faq" class="section">
-    <h2>FAQ</h2>
+    <div class="section-head">
+      <p class="eyebrow">FAQ</p>
+      <h2>Common questions</h2>
+    </div>
     <div class="faq">
       <details>
         <summary>Will my script still run the same?</summary>
@@ -152,12 +222,16 @@
         <p>Any client-side VM can eventually be lifted with enough time and dynamic analysis. The goal is making that cost high: fresh per-build structure, encrypted constants and integrity checks.</p>
       </details>
       <details>
-        <summary>Do I need the desktop app?</summary>
-        <p>No. The web dashboard and API run the same engine. The app is a convenience for Windows users and currently stays on 2.1.0.</p>
+        <summary>Do I need to install anything?</summary>
+        <p>No. The web dashboard and HTTP API run the same engine in your browser and from any HTTP client. There is no desktop app anymore.</p>
       </details>
       <details>
-        <summary>How do accounts and activation work?</summary>
-        <p>Make a free account on the dashboard. Buy a plan on Discord and staff activates it on your linked account. The same account works on the web, API and app.</p>
+        <summary>How do plans work?</summary>
+        <p>Make a free account on the dashboard. Buy a plan on Discord and staff either applies it directly to your username or sends you a one-time plan code. Redeem the code under <b>Dashboard → Plans → Have a plan code?</b> and it activates instantly.</p>
+      </details>
+      <details>
+        <summary>How do script links work?</summary>
+        <p>Upload a script from the dashboard and LimeVM returns a short link. Opening the link in a normal browser shows a 404 page; an executor running the loadstring gets the Lua script.</p>
       </details>
     </div>
   </section>
@@ -169,9 +243,7 @@
     <a href="/dashboard.html">Dashboard</a>
     <a href="/docs/">Docs</a>
     <a href="/api/docs/">API</a>
-    <a href="download.html">Download</a>
     <a href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">Discord</a>
-    <a href="https://github.com/purrguy/LimeVM-App/releases" target="_blank" rel="noopener">Releases</a>
   </div>
   <p>lime.purrguy.me · <a href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">discord.gg/rz6ZtCajSW</a></p>
 </footer>

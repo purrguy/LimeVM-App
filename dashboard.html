@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#070907">
 <title>LimeVM Dashboard</title>
 <link rel="icon" href="/logo.png" type="image/png">
-<link rel="stylesheet" href="/style.css?v=3.2">
+<link rel="stylesheet" href="/style.css?v=3.3">
 </head>
 <body>
 
@@ -26,7 +26,7 @@
 <main id="dash-login" class="panel solo login-shell" hidden>
   <p><span class="eyebrow">Dashboard</span></p>
   <h2>Welcome back</h2>
-  <p class="center dim">Same account as the app. Free to make, takes ten seconds.</p>
+  <p class="center dim">Free account. Takes ten seconds.</p>
   <div class="modal login-card">
     <h3 id="login-title">Log in</h3>
     <label>Username<input id="login-user" autocomplete="username" maxlength="20"></label>
@@ -107,16 +107,17 @@
 
       <div class="cta-row left">
         <a class="btn discord" href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">Join the Discord</a>
-        <a class="btn ghost" href="/download.html">Get the app</a>
+        <a class="btn ghost" href="/docs/">Read the docs</a>
       </div>
 
       <h3>Changelog</h3>
       <div class="log">
-        <div class="log-row"><b>v2.3</b><span class="dim">2026-12-14</span><p>Engine v2.3: stealthier per-build VM, an advertising header on every output, cloaked short links (browsers see 404, executors get the script) and a redesigned two-pane web obfuscator. Web and API are live; desktop app remains 2.1.0.</p></div>
-        <div class="log-row"><b>v2.2.0</b><span class="dim">2026-12-12</span><p>Engine v2.2.0: packed bytecode (~2.9–3.9× source, from 4–5×), fast/balanced/secure presets, Luau if-expressions and floor division, exact multi-return, faster VM and anti-dump hardening. 21/21 differential tests. Web and API are live; desktop app remains 2.1.0.</p></div>
+        <div class="log-row"><b>v2.4</b><span class="dim">2026-12-15</span><p>Engine v2.4: stealthier environment handling (raw global access, numeric probe, no metatable trace noise) and balanced builds no longer keep a decoded bytecode image or plaintext constant cache in memory. Added one-time plan codes you can redeem straight from the Plans tab.</p></div>
+        <div class="log-row"><b>v2.3</b><span class="dim">2026-12-14</span><p>Engine v2.3: stealthier per-build VM, an advertising header on every output, cloaked short links (browsers see 404, executors get the script) and a redesigned two-pane web obfuscator.</p></div>
+        <div class="log-row"><b>v2.2.0</b><span class="dim">2026-12-12</span><p>Engine v2.2.0: packed bytecode (~2.9–3.9× source, from 4–5×), fast/balanced/secure presets, Luau if-expressions and floor division, exact multi-return, faster VM and anti-dump hardening. 21/21 differential tests.</p></div>
         <div class="log-row"><b>v2.2</b><span class="dim">2026-11-19</span><p>New home at lime.purrguy.me, private API v2, unlimited Lifetime plan, dashboard redesign and engine fixes.</p></div>
-        <div class="log-row"><b>v2.1.0</b><span class="dim">2026-10-01</span><p>Compiler miscompile fixes, script short-links with in-app Upload, account subscriptions with expiry, and this dashboard obfuscator.</p></div>
-        <div class="log-row"><b>v2.0.0</b><span class="dim">2026-09-26</span><p>Tabbed app, accounts + Discord login, live web demo, download page.</p></div>
+        <div class="log-row"><b>v2.1.0</b><span class="dim">2026-10-01</span><p>Compiler miscompile fixes, script short-links with upload, account subscriptions with expiry, and this dashboard obfuscator.</p></div>
+        <div class="log-row"><b>v2.0.0</b><span class="dim">2026-09-26</span><p>Tabbed dashboard, accounts + Discord login and live web demo.</p></div>
       </div>
 
       <h3>Recent activity</h3>
@@ -239,24 +240,35 @@
 
     <section class="dpanel" data-dpanel="pricing" hidden>
       <h2>Pick a plan</h2>
-      <p class="dim">Every paid plan unlocks the full engine, the Windows app, the dashboard and Discord perks. Lifetime never expires and has no daily cap.</p>
+      <p class="dim">Every paid plan unlocks the full engine, the web dashboard, the HTTP API and Discord perks. Lifetime never expires and has no daily cap.</p>
+
+      <div class="redeem-card">
+        <h3>Have a plan code?</h3>
+        <p class="dim">Enter the one-time code staff sent you after buying. The plan activates on this account instantly.</p>
+        <div class="redeem-row">
+          <input type="text" id="redeem-code" maxlength="20" placeholder="ABCD-1234" autocomplete="off" spellcheck="false" aria-label="Plan code">
+          <button type="button" class="btn" id="redeem-btn">Redeem code</button>
+        </div>
+        <p class="redeem-msg dim" id="redeem-msg" aria-live="polite"></p>
+      </div>
+
       <div class="cards plans">
         <div class="card">
           <h3>Week</h3><div class="price">$4.99</div>
           <p>Full obfuscator for 7 days.</p>
-          <ul class="feature-list"><li>20 obfuscations / day</li><li>All presets</li><li>Discord perks</li></ul>
+          <ul class="feature-list"><li>20 obfuscations / day</li><li>All presets</li><li>Web dashboard + API</li><li>Discord perks</li></ul>
           <a class="btn ghost" href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">Buy on Discord</a>
         </div>
         <div class="card">
           <h3>Month</h3><div class="price">$9.99</div>
           <p>Full obfuscator for 30 days. Best for active projects.</p>
-          <ul class="feature-list"><li>20 obfuscations / day</li><li>All presets</li><li>Discord perks</li></ul>
+          <ul class="feature-list"><li>20 obfuscations / day</li><li>All presets</li><li>Web dashboard + API</li><li>Discord perks</li></ul>
           <a class="btn ghost" href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">Buy on Discord</a>
         </div>
         <div class="card">
           <h3>Year</h3><div class="price">$21.99</div>
           <p>Full obfuscator for 365 days. Set and forget.</p>
-          <ul class="feature-list"><li>20 obfuscations / day</li><li>All presets + CLI</li><li>Priority seeds</li></ul>
+          <ul class="feature-list"><li>20 obfuscations / day</li><li>All presets + CLI</li><li>Priority seeds</li><li>Web dashboard + API</li></ul>
           <a class="btn ghost" href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">Buy on Discord</a>
         </div>
         <div class="card hot">
@@ -267,7 +279,7 @@
           <a class="btn" href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">Buy on Discord</a>
         </div>
       </div>
-      <p class="note">To buy: join the <a href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">Discord server</a> and open a ticket. Staff activate the plan on your linked account.</p>
+      <p class="note">To buy: join the <a href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">Discord server</a> and open a ticket. Staff can apply the plan directly to your username or send you a one-time code to redeem above.</p>
     </section>
   </div>
 </main>
@@ -278,12 +290,11 @@
     <a href="/index.html">Home</a>
     <a href="/docs/">Docs</a>
     <a href="/api/docs/">API</a>
-    <a href="/download.html">Download</a>
     <a href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">Discord</a>
   </div>
   <p>lime.purrguy.me · <a href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">discord.gg/rz6ZtCajSW</a></p>
 </footer>
 
-<script src="/dashboard.js?v=2.6"></script>
+<script src="/dashboard.js?v=2.7"></script>
 </body>
 </html>
