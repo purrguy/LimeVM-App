@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#070907">
 <title>LimeVM Dashboard</title>
 <link rel="icon" href="/logo.png" type="image/png">
-<link rel="stylesheet" href="/style.css?v=3.4">
+<link rel="stylesheet" href="/style.css?v=3.5">
 </head>
 <body>
 
@@ -112,7 +112,7 @@
 
       <h3>Changelog</h3>
       <div class="log">
-        <div class="log-row"><b>v2.4.1</b><span class="dim">2026-12-15</span><p>Dashboard update: redesigned API keys and history pages, inspect raw + obfuscated source for any run, engine version selector (v2.2 / v2.3 / v2.4) and saved scripts removed.</p></div>
+        <div class="log-row"><b>v2.4.1</b><span class="dim">2026-12-15</span><p>Dashboard update: redesigned API keys and history pages, press any run to load its raw + obfuscated source into the Obfuscator, engine version selector (v2.2 / v2.3 / v2.4) and saved scripts removed.</p></div>
         <div class="log-row"><b>v2.4</b><span class="dim">2026-12-15</span><p>Engine v2.4: stealthier environment handling (raw global access, numeric probe, no metatable trace noise) and balanced builds no longer keep a decoded bytecode image or plaintext constant cache in memory. Added one-time plan codes you can redeem straight from the Plans tab.</p></div>
         <div class="log-row"><b>v2.3</b><span class="dim">2026-12-14</span><p>Engine v2.3: stealthier per-build VM, an advertising header on every output, cloaked short links (browsers see 404, executors get the script) and a redesigned two-pane web obfuscator.</p></div>
         <div class="log-row"><b>v2.2.0</b><span class="dim">2026-12-12</span><p>Engine v2.2.0: packed bytecode (~2.9–3.9× source, from 4–5×), fast/balanced/secure presets, Luau if-expressions and floor division, exact multi-return, faster VM and anti-dump hardening. 21/21 differential tests.</p></div>
@@ -223,38 +223,10 @@
     <section class="dpanel" data-dpanel="history" hidden>
       <div class="obf-intro">
         <h2>History</h2>
-        <p class="dim">Your recent dashboard obfuscations, newest first. Select a run to see the raw source and the obfuscated source.</p>
+        <p class="dim">Your recent dashboard obfuscations, newest first. Press a run to open it in the Obfuscator with the raw source and obfuscated output loaded.</p>
       </div>
       <div id="hist-list" class="hist-list dim">loading…</div>
-      <div id="hist-detail" class="hist-detail" hidden>
-        <div class="hist-detail-head">
-          <div>
-            <p class="eyebrow">Selected run</p>
-            <h3 id="hist-detail-title">Run</h3>
-            <p class="dim" id="hist-detail-meta"></p>
-          </div>
-          <div class="editor-tools hist-detail-actions">
-            <button type="button" class="btn ghost small" id="hist-copy-raw" disabled>Copy raw</button>
-            <button type="button" class="btn small" id="hist-copy-out" disabled>Copy obfuscated</button>
-          </div>
-        </div>
-        <div class="obf-work hist-work">
-          <div class="obf-pane">
-            <div class="pane-head">
-              <span class="pane-title">Raw source</span>
-              <span class="char-count dim" id="hist-raw-count"></span>
-            </div>
-            <pre id="hist-raw" class="hist-code"></pre>
-          </div>
-          <div class="obf-pane obf-out-pane has-output">
-            <div class="pane-head">
-              <span class="pane-title">Obfuscated source</span>
-              <span class="char-count dim" id="hist-out-count"></span>
-            </div>
-            <pre id="hist-out" class="hist-code"></pre>
-          </div>
-        </div>
-      </div>
+      <p id="hist-note" class="hist-note dim" aria-live="polite"></p>
     </section>
 
     <section class="dpanel" data-dpanel="api" hidden>
@@ -355,6 +327,6 @@
   <p>lime.purrguy.me · <a href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">discord.gg/rz6ZtCajSW</a></p>
 </footer>
 
-<script src="/dashboard.js?v=2.8"></script>
+<script src="/dashboard.js?v=2.9"></script>
 </body>
 </html>

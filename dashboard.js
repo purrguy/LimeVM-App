@@ -133,9 +133,9 @@ window.addEventListener('load', function () {
       var el = document.getElementById(id);
       if (el) el.textContent = '';
     });
-    var hd = document.getElementById('hist-detail');
-    if (hd) hd.hidden = true;
-    try { histRuns = []; histSelected = null; histCurrent = null; histDetails = {}; } catch (e) {}
+    try { histRuns = []; histDetails = {}; histLoading = 0; } catch (e) {}
+    var hn = document.getElementById('hist-note');
+    if (hn) hn.textContent = '';
     try {
       var oo = document.getElementById('ob-out');
       if (oo) oo.textContent = '-- obfuscated script appears here.';
@@ -253,7 +253,7 @@ window.addEventListener('load', function () {
     });
 
   // ---------- history (info recent + history tab) ----------
-  var histRuns = [], histSelected = null, histCurrent = null, histDetails = {};
+  var histRuns = [], histDetails = {}, histLoading = 0;
   function histRow(h) {
     return '<div class="hrow"><span>' + esc(fmtTime(h.created)) + '</span>' +
       '<span>' + h.in_chars + ' → ' + h.out_chars + ' chars</span>' +
@@ -261,99 +261,82 @@ window.addEventListener('load', function () {
       '<span>' + esc(h.tier || 'free') + '</span></div>';
   }
   function histButton(h) {
-    return '<button type="button" class="hist-row" data-hist="' + h.id + '">' +
+    var canOpen = !!h.has_source;
+    return '<button type="button" class="hist-row" data-hist="' + h.id + '"' +
+      (canOpen ? '' : ' disabled title="This older run has no stored source."') + '>' +
       '<span class="hist-row-top"><b>' + esc(fmtTime(h.created)) + '</b>' +
       '<span class="hist-badges"><span class="hist-badge">' + esc(h.preset || 'balanced') + '</span>' +
       '<span class="hist-badge">v' + esc(h.version || '2.4') + '</span>' +
-      '<span class="hist-badge">' + esc(h.tier || 'free') + '</span></span></span>' +
-      '<span class="hist-row-meta dim">' + h.in_chars + ' → ' + h.out_chars + ' chars · seed ' + h.seed + '</span></button>';
+      '<span class="hist-badge">' + esc(h.tier || 'free') + '</span>' +
+      (canOpen ? '' : '<span class="hist-badge">no source</span>') +
+      '</span></span>' +
+      '<span class="hist-row-meta dim">' + h.in_chars + ' → ' + h.out_chars + ' chars · seed ' + h.seed +
+      (canOpen ? ' · click to open in the Obfuscator' : '') + '</span></button>';
   }
-  function markHistActive() {
-    Array.prototype.slice.call(document.querySelectorAll('#hist-list [data-hist]')).forEach(function (b) {
-      b.classList.toggle('active', parseInt(b.getAttribute('data-hist'), 10) === histSelected);
-    });
+  function loadRunIntoObfuscator(run) {
+    showDTab('obfuscate');
+    selectPreset(run.preset || 'balanced');
+    selectVersion(run.version || '2.4');
+    obIn.value = run.source || '';
+    obIn.dispatchEvent(new Event('input'));
+    lastOutput = run.output || '';
+    lastSeed = run.seed || 0;
+    lastInChars = run.in_chars || 0;
+    obLink.hidden = true;
+    obOutPane.classList.add('has-output');
+    var shown = lastOutput.length > 8000
+      ? lastOutput.slice(0, 8000) + '\n-- … [' + run.out_chars + ' chars total, seed ' + run.seed + ' — hit Download]'
+      : lastOutput;
+    obOut.textContent = shown;
+    obOut.scrollTop = 0;
+    obDl.disabled = !lastOutput;
+    obUp.disabled = !lastOutput;
+    obCopyOut.disabled = !lastOutput;
+    if (obMeta) {
+      obMeta.textContent = 'v' + (run.version || '2.4') + ' · seed ' + run.seed + ' · ' +
+        Number(run.out_chars).toLocaleString() + ' chars · ' + (run.preset || 'balanced') + ' · from history';
+    }
+    obLeft.textContent = 'loaded run #' + run.id + ' from history';
   }
-  function paintHistDetail(run) {
-    histCurrent = run;
-    var detail = document.getElementById('hist-detail');
-    if (!detail) return;
-    detail.hidden = false;
-    document.getElementById('hist-detail-title').textContent = 'Run #' + run.id;
-    document.getElementById('hist-detail-meta').textContent =
-      fmtTime(run.created) + ' · preset ' + (run.preset || 'balanced') +
-      ' · engine v' + (run.version || '2.4') + ' · ' +
-      Number(run.in_chars).toLocaleString() + ' → ' +
-      Number(run.out_chars).toLocaleString() + ' chars · seed ' + run.seed;
-    var raw = document.getElementById('hist-raw'), out = document.getElementById('hist-out');
-    var rawOk = !!run.source, outOk = !!run.output;
-    raw.textContent = rawOk ? run.source : '-- Raw source was not stored for this older run.';
-    out.textContent = outOk ? run.output : '-- Obfuscated source was not stored for this older run.';
-    raw.classList.toggle('hist-missing', !rawOk);
-    out.classList.toggle('hist-missing', !outOk);
-    document.getElementById('hist-raw-count').textContent = rawOk ? Number(run.source.length).toLocaleString() + ' chars' : '';
-    document.getElementById('hist-out-count').textContent = outOk ? Number(run.output.length).toLocaleString() + ' chars' : '';
-    document.getElementById('hist-copy-raw').disabled = !rawOk;
-    document.getElementById('hist-copy-out').disabled = !outOk;
-  }
-  function selectHistRow(id) {
+  function openHistRun(id) {
     var hid = parseInt(id, 10);
     if (!hid) return;
-    histSelected = hid;
-    markHistActive();
-    var detail = document.getElementById('hist-detail');
-    if (histDetails[hid]) { paintHistDetail(histDetails[hid]); return; }
-    if (detail) {
-      detail.hidden = false;
-      document.getElementById('hist-detail-title').textContent = 'Run #' + hid;
-      document.getElementById('hist-detail-meta').textContent = 'loading…';
-      document.getElementById('hist-raw').textContent = '-- loading…';
-      document.getElementById('hist-out').textContent = '-- loading…';
-      ['hist-copy-raw', 'hist-copy-out'].forEach(function (bid) {
-        var b = document.getElementById(bid); if (b) b.disabled = true;
-      });
+    var note = document.getElementById('hist-note');
+    if (histDetails[hid]) {
+      if (note) note.textContent = '';
+      loadRunIntoObfuscator(histDetails[hid]);
+      return;
     }
+    histLoading = hid;
+    if (note) note.textContent = 'Opening run #' + hid + '…';
     api('GET', '/api/web-history/' + hid, undefined, session.token).then(function (r) {
-      if (histSelected !== hid) return;
+      if (histLoading !== hid) return;
+      histLoading = 0;
       histDetails[hid] = r.run;
-      paintHistDetail(r.run);
+      if (note) note.textContent = '';
+      loadRunIntoObfuscator(r.run);
     }, function (e) {
+      if (histLoading === hid) histLoading = 0;
       if (e.code === 'unauthorized') { lockSession(); return; }
-      if (histSelected === hid) {
-        document.getElementById('hist-detail-meta').textContent = FRIENDLY[e.code] || ('could not load run: ' + e.code);
-        document.getElementById('hist-raw').textContent = '-- could not load this run.';
-        document.getElementById('hist-out').textContent = '-- could not load this run.';
-      }
+      if (note) note.textContent = FRIENDLY[e.code] || ('could not open run: ' + e.code);
     });
   }
-  function ensureHistSelection() {
-    if (!histRuns.length) return;
-    var exists = histRuns.some(function (h) { return h.id === histSelected; });
-    if (!exists) histSelected = histRuns[0].id;
-    markHistActive();
-    selectHistRow(histSelected);
-  }
-  function loadHistory(selectNewest) {
+  function loadHistory() {
     var recent = document.getElementById('info-recent');
     var full = document.getElementById('hist-list');
+    var note = document.getElementById('hist-note');
     api('GET', '/api/web-history', undefined, session.token).then(function (r) {
       var rows = r.history || [];
       histRuns = rows;
       histDetails = {};
+      if (note) note.textContent = '';
       if (!rows.length) {
         recent.textContent = 'nothing yet — squeeze something first.';
         full.innerHTML = '<div class="empty-state">nothing yet — squeeze something first.</div>';
-        histSelected = null; histCurrent = null;
-        var hd = document.getElementById('hist-detail');
-        if (hd) hd.hidden = true;
         return;
       }
       recent.innerHTML = rows.slice(0, 5).map(histRow).join('');
       full.innerHTML = rows.map(histButton).join('');
-      if (selectNewest) histSelected = rows[0].id;
-      if (!histSelected || !rows.some(function (h) { return h.id === histSelected; })) {
-        histSelected = null;
-      }
-      markHistActive();
     }, function (e) {
       if (e.code === 'unauthorized') { lockSession(); return; }
       recent.textContent = 'could not load history.';
@@ -363,8 +346,8 @@ window.addEventListener('load', function () {
   var histListEl = document.getElementById('hist-list');
   if (histListEl) histListEl.addEventListener('click', function (e) {
     var b = e.target && e.target.closest ? e.target.closest('[data-hist]') : null;
-    if (!b) return;
-    selectHistRow(b.getAttribute('data-hist'));
+    if (!b || b.disabled) return;
+    openHistRun(b.getAttribute('data-hist'));
   });
 
   // ---------- obfuscate ----------
@@ -496,7 +479,7 @@ window.addEventListener('load', function () {
         ? r.left_today + ' squeeze' + (r.left_today === 1 ? '' : 's') + ' left today'
         : 'all used — back tomorrow')
         + (r.bonus ? ' (+1 Work.ink bonus 🎁)' : '');
-      loadHistory(true);
+      loadHistory();
     }, function (e) {
       obOut.textContent = '-- ' + (FRIENDLY[e.code] || ('failed: ' + e.code)) + (e.detail ? ' ' + e.detail : '');
       if (obMeta) obMeta.textContent = 'not created';
@@ -530,14 +513,6 @@ window.addEventListener('load', function () {
   });
   if (obCopyOut) obCopyOut.addEventListener('click', function () {
     if (lastOutput) copyText(lastOutput, this, 0);
-  });
-  var histCopyRaw = document.getElementById('hist-copy-raw');
-  if (histCopyRaw) histCopyRaw.addEventListener('click', function () {
-    if (histCurrent && histCurrent.source) copyText(histCurrent.source, this, 0);
-  });
-  var histCopyOut = document.getElementById('hist-copy-out');
-  if (histCopyOut) histCopyOut.addEventListener('click', function () {
-    if (histCurrent && histCurrent.output) copyText(histCurrent.output, this, 0);
   });
   obUp.addEventListener('click', function () {
     if (upBusy || !lastOutput) return;
@@ -630,7 +605,7 @@ window.addEventListener('load', function () {
   showDTab = function (name) {
     _origShowDTab(name);
     if (name === 'api') loadKeys();
-    if (name === 'history') ensureHistSelection();
+    if (name === 'history') loadHistory();
   };
 
   // ---------- plan redeem codes ----------
