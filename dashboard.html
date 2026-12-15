@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#070907">
 <title>LimeVM Dashboard</title>
 <link rel="icon" href="/logo.png" type="image/png">
-<link rel="stylesheet" href="/style.css?v=3.5">
+<link rel="stylesheet" href="/style.css?v=3.6">
 </head>
 <body>
 
@@ -112,6 +112,7 @@
 
       <h3>Changelog</h3>
       <div class="log">
+        <div class="log-row"><b>v2.4.2</b><span class="dim">2026-12-15</span><p>Bot protection: creating an API key now opens a centered dialog asking for the key name, your account password and a Cloudflare Turnstile verification, all checked server-side.</p></div>
         <div class="log-row"><b>v2.4.1</b><span class="dim">2026-12-15</span><p>Dashboard update: redesigned API keys and history pages, press any run to load its raw + obfuscated source into the Obfuscator, engine version selector (v2.2 / v2.3 / v2.4) and saved scripts removed.</p></div>
         <div class="log-row"><b>v2.4</b><span class="dim">2026-12-15</span><p>Engine v2.4: stealthier environment handling (raw global access, numeric probe, no metatable trace noise) and balanced builds no longer keep a decoded bytecode image or plaintext constant cache in memory. Added one-time plan codes you can redeem straight from the Plans tab.</p></div>
         <div class="log-row"><b>v2.3</b><span class="dim">2026-12-14</span><p>Engine v2.3: stealthier per-build VM, an advertising header on every output, cloaked short links (browsers see 404, executors get the script) and a redesigned two-pane web obfuscator.</p></div>
@@ -238,10 +239,9 @@
       <div class="keys-layout">
         <div class="keys-create-card">
           <h3>Create a new key</h3>
-          <p class="dim">Give it a label so you remember where it is used.</p>
+          <p class="dim">Generate a key for scripts, bots or integrations. You'll confirm your password and complete a quick bot check.</p>
           <div class="key-form">
-            <input type="text" id="key-name" maxlength="40" placeholder="Key name (e.g. my bot)" aria-label="Key name">
-            <button type="button" class="btn big" id="key-new">Create key</button>
+            <button type="button" class="btn big" id="key-new">Create API key</button>
           </div>
           <div class="key-fresh-wrap" id="key-fresh-wrap" hidden>
             <div class="key-fresh-head">
@@ -316,6 +316,22 @@
   </div>
 </main>
 
+<div class="modal-back" id="key-modal" hidden>
+  <div class="modal key-modal" role="dialog" aria-modal="true" aria-labelledby="key-modal-title">
+    <button type="button" class="x" id="key-modal-close" aria-label="Close">×</button>
+    <h3 id="key-modal-title">Create API key</h3>
+    <p class="dim">Keys share your account's quotas and are shown only once.</p>
+    <label>Key name<input id="key-modal-name" type="text" maxlength="40" placeholder="e.g. my bot" autocomplete="off" spellcheck="false"></label>
+    <label>Account password<input id="key-modal-pass" type="password" maxlength="128" autocomplete="current-password" placeholder="Your LimeVM password"></label>
+    <div class="turnstile-box" id="key-turnstile"></div>
+    <div class="err" id="key-modal-err"></div>
+    <div class="cta-row left tight">
+      <button type="button" class="btn big" id="key-modal-go">Create key</button>
+      <button type="button" class="btn ghost" id="key-modal-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <footer>
   <div class="logo"><img class="logo-mark" src="/logo.png" alt=""> LimeVM</div>
   <div class="foot-grid">
@@ -327,6 +343,7 @@
   <p>lime.purrguy.me · <a href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">discord.gg/rz6ZtCajSW</a></p>
 </footer>
 
-<script src="/dashboard.js?v=2.9"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script src="/dashboard.js?v=3.0"></script>
 </body>
 </html>

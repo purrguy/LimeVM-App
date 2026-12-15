@@ -59,6 +59,9 @@ var FRIENDLY = {
   'code-expired': 'That plan code has expired.',
   'bad-version': 'That engine version is not available.',
   'unknown-history': 'That history entry could not be found.',
+  'missing-password': 'Enter your account password.',
+  'wrong-password': 'Wrong account password.',
+  'turnstile-failed': 'Bot verification failed or expired — complete the checkbox again.',
 };
 
 function esc(s) {
@@ -156,6 +159,8 @@ window.addEventListener('load', function () {
     if (freshWrap) freshWrap.hidden = true;
     var fresh = document.getElementById('key-fresh');
     if (fresh) fresh.textContent = '';
+    var km = document.getElementById('key-modal');
+    if (km) km.hidden = true;
     lastApiKey = '';
     var rm = document.getElementById('redeem-msg');
     if (rm) { rm.textContent = ''; rm.style.color = ''; }
@@ -565,28 +570,135 @@ window.addEventListener('load', function () {
       if (e.code === 'unauthorized') { lockSession(); }
     });
   }
-  document.getElementById('key-new').addEventListener('click', function () {
-    var nameEl = document.getElementById('key-name');
-    var wrap = document.getElementById('key-fresh-wrap');
-    var fresh = document.getElementById('key-fresh');
-    var copyBtn = document.getElementById('key-copy');
-    var name = (nameEl.value || '').trim() || 'api key';
-    lastApiKey = '';
-    if (copyBtn) copyBtn.hidden = true;
-    api('POST', '/api/keys', { name: name }, session.token).then(function (r) {
-      lastApiKey = r.api_key || '';
-      fresh.textContent = lastApiKey;
-      wrap.hidden = false;
-      if (copyBtn) copyBtn.hidden = !lastApiKey;
-      nameEl.value = '';
-      loadKeys();
-    }, function (e) {
-      fresh.textContent = 'Could not create key: ' + (FRIENDLY[e.code] || ('failed: ' + e.code));
-      wrap.hidden = false;
-      if (copyBtn) copyBtn.hidden = true;
-      if (e.code === 'unauthorized') { lockSession(); }
+  var TURNSTILE_SITEKEY = '0x4AAAAAAGxWERnRJP7XPpMr';
+  var keyModal = document.getElementById('key-modal');
+  var keyModalName = document.getElementById('key-modal-name');
+  var keyModalPass = document.getElementById('key-modal-pass');
+  var keyModalErr = document.getElementById('key-modal-err');
+  var keyModalGo = document.getElementById('key-modal-go');
+  var keyTurnstileBox = document.getElementById('key-turnstile');
+  var keyTurnstileId = null, keyTurnstileToken = '';
+
+  function keyModalResetTurnstile() {
+    keyTurnstileToken = '';
+    if (window.turnstile && keyTurnstileId !== null) {
+      try { window.turnstile.reset(keyTurnstileId); } catch (e) {}
+    }
+  }
+  function renderKeyTurnstile() {
+    if (!window.turnstile || !window.turnstile.render) {
+      keyModalErr.textContent = 'Bot verification is still loading…';
+      var tries = 0;
+      var timer = setInterval(function () {
+        if (window.turnstile && window.turnstile.render) {
+          clearInterval(timer);
+          renderKeyTurnstile();
+        } else if (++tries > 120) {
+          clearInterval(timer);
+          keyModalErr.textContent = 'Bot verification failed to load. Refresh and try again.';
+        }
+      }, 100);
+      return;
+    }
+    if (keyTurnstileId === null) {
+      try {
+        keyTurnstileId = window.turnstile.render(keyTurnstileBox, {
+          sitekey: TURNSTILE_SITEKEY,
+          action: 'create_api_key',
+          theme: 'dark',
+          callback: function (token) {
+            keyTurnstileToken = token || '';
+            if (keyModalErr.textContent.indexOf('Bot verification') === 0 ||
+                keyModalErr.textContent.indexOf('Complete the bot') === 0) {
+              keyModalErr.textContent = '';
+            }
+          },
+          'expired-callback': function () { keyTurnstileToken = ''; },
+          'error-callback': function () {
+            keyTurnstileToken = '';
+            keyModalErr.textContent = 'Bot verification failed — try again.';
+          }
+        });
+      } catch (e) {
+        keyModalErr.textContent = 'Bot verification failed to load. Refresh and try again.';
+      }
+    } else {
+      try { window.turnstile.reset(keyTurnstileId); } catch (e) {}
+    }
+  }
+  function openKeyModal() {
+    if (!keyModal) return;
+    keyModal.hidden = false;
+    keyModalErr.textContent = '';
+    keyModalGo.disabled = false;
+    keyModalGo.textContent = 'Create key';
+    keyTurnstileToken = '';
+    if (keyModalName) keyModalName.value = '';
+    if (keyModalPass) keyModalPass.value = '';
+    renderKeyTurnstile();
+    setTimeout(function () { if (keyModalName) keyModalName.focus(); }, 30);
+  }
+  function closeKeyModal() {
+    if (!keyModal) return;
+    keyModal.hidden = true;
+    if (keyModalPass) keyModalPass.value = '';
+    keyModalErr.textContent = '';
+    keyModalGo.disabled = false;
+    keyModalGo.textContent = 'Create key';
+    keyModalResetTurnstile();
+  }
+  if (keyModal) {
+    document.getElementById('key-new').addEventListener('click', openKeyModal);
+    document.getElementById('key-modal-close').addEventListener('click', closeKeyModal);
+    document.getElementById('key-modal-cancel').addEventListener('click', closeKeyModal);
+    keyModal.addEventListener('click', function (e) { if (e.target === keyModal) closeKeyModal(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !keyModal.hidden) closeKeyModal();
     });
-  });
+    keyModalGo.addEventListener('click', function () {
+      if (keyModalGo.disabled) return;
+      var name = (keyModalName.value || '').trim() || 'api key';
+      var pass = keyModalPass.value || '';
+      if (!pass) {
+        keyModalErr.textContent = 'Enter your account password.';
+        keyModalPass.focus();
+        return;
+      }
+      if (!keyTurnstileToken) {
+        keyModalErr.textContent = 'Complete the bot verification first.';
+        return;
+      }
+      keyModalGo.disabled = true;
+      keyModalGo.textContent = 'Creating…';
+      keyModalErr.textContent = '';
+      api('POST', '/api/keys', {
+        name: name,
+        password: pass,
+        'cf-turnstile-response': keyTurnstileToken
+      }, session.token).then(function (r) {
+        lastApiKey = r.api_key || '';
+        var wrap = document.getElementById('key-fresh-wrap');
+        var fresh = document.getElementById('key-fresh');
+        var copyBtn = document.getElementById('key-copy');
+        fresh.textContent = lastApiKey;
+        wrap.hidden = false;
+        if (copyBtn) copyBtn.hidden = !lastApiKey;
+        loadKeys();
+        closeKeyModal();
+      }, function (e) {
+        keyModalErr.textContent = FRIENDLY[e.code] || ('Could not create key: ' + e.code);
+        keyModalGo.disabled = false;
+        keyModalGo.textContent = 'Create key';
+        if (e.code === 'turnstile-failed') {
+          keyTurnstileToken = '';
+          if (window.turnstile && keyTurnstileId !== null) {
+            try { window.turnstile.reset(keyTurnstileId); } catch (err) {}
+          }
+        }
+        if (e.code === 'unauthorized') { lockSession(); closeKeyModal(); }
+      });
+    });
+  }
   var keyCopyBtn = document.getElementById('key-copy');
   if (keyCopyBtn) keyCopyBtn.addEventListener('click', function () {
     if (lastApiKey) copyText(lastApiKey, this, 0);

@@ -678,6 +678,10 @@ label input { width: 100%; margin-top: 4px; }
   border: 1px solid var(--line);
   border-radius: 8px;
 }
+.key-modal { max-width: 420px; }
+.key-modal p { font-size: 13px; }
+.key-modal .cta-row { margin-top: 12px; }
+.turnstile-box { min-height: 65px; margin: 12px 0 2px; }
 .modal .x {
   position: absolute;
   top: 8px;

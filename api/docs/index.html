@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://lime.purrguy.me/api/docs/">
 <title>LimeVM API reference</title>
 <link rel="icon" href="/logo.png" type="image/png">
-<link rel="stylesheet" href="/style.css?v=3.5">
+<link rel="stylesheet" href="/style.css?v=3.6">
 </head>
 <body>
 
@@ -43,7 +43,7 @@
     <p>Three ways to authenticate, depending on the endpoint:</p>
     <ul>
       <li><b>Session token</b> — returned by register/login, valid 30 days. Send <code>Authorization: Bearer &lt;token&gt;</code>. Best for the dashboard and personal scripts.</li>
-      <li><b>API key</b> — <code>lm_…</code>, created in the dashboard under <b>API keys</b>. Send it as <code>Authorization: Bearer lm_…</code> or <code>X-API-Key: lm_…</code>. Keys share your account's quotas.</li>
+      <li><b>API key</b> — <code>lm_…</code>, created in the dashboard under <b>API keys</b> (requires your account password and Cloudflare Turnstile verification). Send it as <code>Authorization: Bearer lm_…</code> or <code>X-API-Key: lm_…</code>. Keys share your account's quotas.</li>
       <li><b>Private key</b> — a fixed Bearer key for <code>POST /api/v2/obfuscate</code> only. No daily quota and a 1M-character limit.</li>
     </ul>
     <p>The full API key is shown <b>once</b> at creation. LimeVM stores only a hash, so a lost key cannot be recovered — revoke it and make a new one.</p>
@@ -81,7 +81,7 @@
           <tr><td data-label="Method"><span class="pill get">GET</span></td><td data-label="Path"><code>/api/scripts</code></td><td data-label="Auth">Key / session</td><td data-label="Purpose">List your uploaded scripts.</td></tr>
           <tr><td data-label="Method"><span class="pill del">DELETE</span></td><td data-label="Path"><code>/api/scripts/&lt;slug&gt;</code></td><td data-label="Auth">Key / session</td><td data-label="Purpose">Delete one of your links.</td></tr>
           <tr><td data-label="Method"><span class="pill get">GET</span></td><td data-label="Path"><code>/s/&lt;slug&gt;</code></td><td data-label="Auth">—</td><td data-label="Purpose">Raw Lua for executor/loadstring; browser visits get 404.</td></tr>
-          <tr><td data-label="Method"><span class="pill post">POST</span></td><td data-label="Path"><code>/api/keys</code></td><td data-label="Auth">Session</td><td data-label="Purpose">Create an API key (shown once).</td></tr>
+          <tr><td data-label="Method"><span class="pill post">POST</span></td><td data-label="Path"><code>/api/keys</code></td><td data-label="Auth">Session</td><td data-label="Purpose">Create an API key (password + Turnstile token; shown once).</td></tr>
           <tr><td data-label="Method"><span class="pill get">GET</span></td><td data-label="Path"><code>/api/keys</code></td><td data-label="Auth">Session</td><td data-label="Purpose">List key prefixes and last use.</td></tr>
           <tr><td data-label="Method"><span class="pill del">DELETE</span></td><td data-label="Path"><code>/api/keys/&lt;id&gt;</code></td><td data-label="Auth">Session</td><td data-label="Purpose">Revoke a key.</td></tr>
           <tr><td data-label="Method"><span class="pill post">POST</span></td><td data-label="Path"><code>/api/v2/obfuscate</code></td><td data-label="Auth">Private key</td><td data-label="Purpose">No-quota private obfuscation, up to 1M chars.</td></tr>
@@ -127,9 +127,10 @@ curl -s -X DELETE https://purrguy.pythonanywhere.com/api/scripts/AB12CD \
   -H "X-API-Key: lm_YOUR_KEY"</pre></div>
 
     <h4>Manage API keys</h4>
+    <p class="note">API key creation is protected by your account password and Cloudflare Turnstile. The easiest way is the dashboard: <b>API keys → Create API key</b>. Turnstile tokens are single-use and tied to the <code>create_api_key</code> action.</p>
     <div class="win"><div class="bar"><i></i><i></i><i></i><span>keys.sh</span></div><pre>curl -s -X POST https://purrguy.pythonanywhere.com/api/keys \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  -d '{"name":"my bot"}'
+  -d '{"name":"my bot","password":"your-account-password","cf-turnstile-response":"TURNSTILE_TOKEN"}'
 # → {"ok":true,"id":"…","api_key":"lm_…"}   ← shown once
 
 curl -s -X DELETE https://purrguy.pythonanywhere.com/api/keys/KEY_ID \
@@ -178,6 +179,8 @@ curl -s -X POST https://lime.purrguy.me/api/v2/obfuscate \
           <tr><td data-label="Status">400</td><td data-label="Code"><code>bad-preset</code></td><td data-label="Meaning">Unknown preset — use <code>fast</code>, <code>balanced</code> or <code>secure</code>.</td></tr>
           <tr><td data-label="Status">400</td><td data-label="Code"><code>bad-version</code></td><td data-label="Meaning">Unknown engine version — use <code>2.2</code>, <code>2.3</code> or <code>2.4</code>.</td></tr>
           <tr><td data-label="Status">401</td><td data-label="Code"><code>unauthorized</code>, <code>bad-credentials</code></td><td data-label="Meaning">Missing/expired token, revoked key or wrong password.</td></tr>
+          <tr><td data-label="Status">400</td><td data-label="Code"><code>missing-password</code></td><td data-label="Meaning">API key creation needs your account password.</td></tr>
+          <tr><td data-label="Status">403</td><td data-label="Code"><code>wrong-password</code>, <code>turnstile-failed</code></td><td data-label="Meaning">Wrong account password, or missing/expired Turnstile verification.</td></tr>
           <tr><td data-label="Status">400</td><td data-label="Code"><code>bad-plan-code</code></td><td data-label="Meaning">Plan code format is wrong (expected <code>ABCD-1234</code>).</td></tr>
           <tr><td data-label="Status">404</td><td data-label="Code"><code>unknown-script</code>, <code>unknown-user</code>, <code>unknown-code</code>, <code>unknown-history</code></td><td data-label="Meaning">Bad slug, missing account, unknown plan code, or missing history run.</td></tr>
           <tr><td data-label="Status">409</td><td data-label="Code"><code>code-used</code></td><td data-label="Meaning">That plan code has already been redeemed.</td></tr>
