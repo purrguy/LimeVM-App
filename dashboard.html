@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#070907">
 <title>LimeVM Dashboard</title>
 <link rel="icon" href="/logo.png" type="image/png">
-<link rel="stylesheet" href="/style.css?v=3.3">
+<link rel="stylesheet" href="/style.css?v=3.4">
 </head>
 <body>
 
@@ -112,6 +112,7 @@
 
       <h3>Changelog</h3>
       <div class="log">
+        <div class="log-row"><b>v2.4.1</b><span class="dim">2026-12-15</span><p>Dashboard update: redesigned API keys and history pages, inspect raw + obfuscated source for any run, engine version selector (v2.2 / v2.3 / v2.4) and saved scripts removed.</p></div>
         <div class="log-row"><b>v2.4</b><span class="dim">2026-12-15</span><p>Engine v2.4: stealthier environment handling (raw global access, numeric probe, no metatable trace noise) and balanced builds no longer keep a decoded bytecode image or plaintext constant cache in memory. Added one-time plan codes you can redeem straight from the Plans tab.</p></div>
         <div class="log-row"><b>v2.3</b><span class="dim">2026-12-14</span><p>Engine v2.3: stealthier per-build VM, an advertising header on every output, cloaked short links (browsers see 404, executors get the script) and a redesigned two-pane web obfuscator.</p></div>
         <div class="log-row"><b>v2.2.0</b><span class="dim">2026-12-12</span><p>Engine v2.2.0: packed bytecode (~2.9–3.9× source, from 4–5×), fast/balanced/secure presets, Luau if-expressions and floor division, exact multi-return, faster VM and anti-dump hardening. 21/21 differential tests.</p></div>
@@ -131,19 +132,34 @@
       </div>
 
       <div class="obf-bar">
-        <div class="preset-group">
-          <span class="field-label">Preset</span>
-          <div class="segmented" id="ob-preset-seg" role="group" aria-label="Obfuscation preset">
-            <button type="button" data-preset="fast" aria-pressed="false">Fast</button>
-            <button type="button" data-preset="balanced" class="active" aria-pressed="true">Balanced</button>
-            <button type="button" data-preset="secure" aria-pressed="false">Secure</button>
+        <div class="obf-controls">
+          <div class="preset-group">
+            <span class="field-label">Preset</span>
+            <div class="segmented" id="ob-preset-seg" role="group" aria-label="Obfuscation preset">
+              <button type="button" data-preset="fast" aria-pressed="false">Fast</button>
+              <button type="button" data-preset="balanced" class="active" aria-pressed="true">Balanced</button>
+              <button type="button" data-preset="secure" aria-pressed="false">Secure</button>
+            </div>
+            <select id="ob-preset" hidden tabindex="-1" aria-hidden="true">
+              <option value="fast">fast</option>
+              <option value="balanced" selected>balanced</option>
+              <option value="secure">secure</option>
+            </select>
+            <span class="preset-hint" id="ob-preset-hint">Best default</span>
           </div>
-          <select id="ob-preset" hidden tabindex="-1" aria-hidden="true">
-            <option value="fast">fast</option>
-            <option value="balanced" selected>balanced</option>
-            <option value="secure">secure</option>
-          </select>
-          <span class="preset-hint" id="ob-preset-hint">Solid size and protection</span>
+          <div class="preset-group version-group">
+            <span class="field-label">Version</span>
+            <div class="segmented" id="ob-version-seg" role="group" aria-label="Engine version">
+              <button type="button" data-version="2.4" class="active" aria-pressed="true" title="Latest engine (v2.4)">v2.4</button>
+              <button type="button" data-version="2.3" aria-pressed="false" title="Previous stealth engine (v2.3)">v2.3</button>
+              <button type="button" data-version="2.2" aria-pressed="false" title="Legacy engine (v2.2)">v2.2</button>
+            </div>
+            <select id="ob-version" hidden tabindex="-1" aria-hidden="true">
+              <option value="2.4" selected>2.4</option>
+              <option value="2.3">2.3</option>
+              <option value="2.2">2.2</option>
+            </select>
+          </div>
         </div>
         <div class="obf-run">
           <span class="dim" id="ob-left" aria-live="polite"></span>
@@ -161,19 +177,8 @@
           <div class="pane-foot">
             <div class="editor-tools">
               <label class="btn ghost small filebtn">Load .lua file<input type="file" id="ob-file" accept=".lua,.luau,.txt" hidden></label>
-              <button type="button" class="btn ghost small" id="ob-save">Save input</button>
-              <details class="saved-menu">
-                <summary class="btn ghost small">Saved scripts</summary>
-                <div class="saved-pop">
-                  <select id="ob-saved"><option value="">Saved scripts…</option></select>
-                  <div class="saved-actions">
-                    <button type="button" class="btn small" id="ob-load">Load</button>
-                    <button type="button" class="btn ghost small" id="ob-del">Delete</button>
-                  </div>
-                </div>
-              </details>
+              <span class="pane-note dim">Paste Lua / Luau or load a file · 300,000 char cap</span>
             </div>
-            <div class="pane-note dim" id="ob-saveinfo">Saved scripts stay in this browser.</div>
           </div>
         </div>
 
@@ -216,26 +221,81 @@
     </section>
 
     <section class="dpanel" data-dpanel="history" hidden>
-      <h2>History</h2>
-      <p class="dim">Your recent dashboard obfuscations, newest first. Full history lives on the server — API keys share it.</p>
-      <div id="hist-list" class="dim">loading…</div>
+      <div class="obf-intro">
+        <h2>History</h2>
+        <p class="dim">Your recent dashboard obfuscations, newest first. Select a run to see the raw source and the obfuscated source.</p>
+      </div>
+      <div id="hist-list" class="hist-list dim">loading…</div>
+      <div id="hist-detail" class="hist-detail" hidden>
+        <div class="hist-detail-head">
+          <div>
+            <p class="eyebrow">Selected run</p>
+            <h3 id="hist-detail-title">Run</h3>
+            <p class="dim" id="hist-detail-meta"></p>
+          </div>
+          <div class="editor-tools hist-detail-actions">
+            <button type="button" class="btn ghost small" id="hist-copy-raw" disabled>Copy raw</button>
+            <button type="button" class="btn small" id="hist-copy-out" disabled>Copy obfuscated</button>
+          </div>
+        </div>
+        <div class="obf-work hist-work">
+          <div class="obf-pane">
+            <div class="pane-head">
+              <span class="pane-title">Raw source</span>
+              <span class="char-count dim" id="hist-raw-count"></span>
+            </div>
+            <pre id="hist-raw" class="hist-code"></pre>
+          </div>
+          <div class="obf-pane obf-out-pane has-output">
+            <div class="pane-head">
+              <span class="pane-title">Obfuscated source</span>
+              <span class="char-count dim" id="hist-out-count"></span>
+            </div>
+            <pre id="hist-out" class="hist-code"></pre>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="dpanel" data-dpanel="api" hidden>
-      <h2>API keys</h2>
-      <p class="dim">Automate uploads and obfuscation. Keys share your account's quotas — same limits, no doubling. Full keys are shown <b>once</b>; only hashes are stored. Full reference: <a href="/api/docs/">api docs</a>.</p>
-      <div class="demo-box wide">
-        <div class="cta-row left">
-          <input type="text" id="key-name" maxlength="40" placeholder="Key name (e.g. my bot)">
-          <button type="button" class="btn" id="key-new">Create key</button>
-        </div>
-        <pre id="key-fresh" hidden></pre>
-        <div id="key-list" class="dim">loading…</div>
+      <div class="obf-intro">
+        <h2>API keys</h2>
+        <p class="dim">Automate obfuscation and script uploads. Keys share your account's quotas — same limits, no doubling. Full keys are shown <b>once</b>; only a hash is stored. Full reference: <a href="/api/docs/">API docs</a>.</p>
       </div>
+
+      <div class="keys-layout">
+        <div class="keys-create-card">
+          <h3>Create a new key</h3>
+          <p class="dim">Give it a label so you remember where it is used.</p>
+          <div class="key-form">
+            <input type="text" id="key-name" maxlength="40" placeholder="Key name (e.g. my bot)" aria-label="Key name">
+            <button type="button" class="btn big" id="key-new">Create key</button>
+          </div>
+          <div class="key-fresh-wrap" id="key-fresh-wrap" hidden>
+            <div class="key-fresh-head">
+              <span class="eyebrow">New key</span>
+              <span class="dim">Shown once — copy it now</span>
+            </div>
+            <pre id="key-fresh"></pre>
+            <button type="button" class="btn small" id="key-copy">Copy key</button>
+          </div>
+        </div>
+
+        <div class="keys-list-card">
+          <div class="pane-head">
+            <span class="pane-title">Your keys</span>
+            <span class="char-count dim" id="key-count"></span>
+          </div>
+          <div id="key-list" class="keys-list dim">loading…</div>
+        </div>
+      </div>
+
       <h3>Quick start</h3>
       <p class="dim">Send the key as <code>Authorization: Bearer …</code> or <code>X-API-Key</code> header.</p>
-      <pre id="api-doc1"></pre>
-      <pre id="api-doc2"></pre>
+      <div class="quickstart-grid">
+        <div class="win"><div class="bar"><i></i><i></i><i></i><span>upload.sh</span></div><pre id="api-doc1"></pre></div>
+        <div class="win"><div class="bar"><i></i><i></i><i></i><span>obfuscate.sh</span></div><pre id="api-doc2"></pre></div>
+      </div>
     </section>
 
     <section class="dpanel" data-dpanel="pricing" hidden>
@@ -295,6 +355,6 @@
   <p>lime.purrguy.me · <a href="https://discord.gg/rz6ZtCajSW" target="_blank" rel="noopener">discord.gg/rz6ZtCajSW</a></p>
 </footer>
 
-<script src="/dashboard.js?v=2.7"></script>
+<script src="/dashboard.js?v=2.8"></script>
 </body>
 </html>

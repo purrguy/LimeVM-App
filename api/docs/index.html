@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://lime.purrguy.me/api/docs/">
 <title>LimeVM API reference</title>
 <link rel="icon" href="/logo.png" type="image/png">
-<link rel="stylesheet" href="/style.css?v=3.3">
+<link rel="stylesheet" href="/style.css?v=3.4">
 </head>
 <body>
 
@@ -75,7 +75,8 @@
           <tr><td data-label="Method"><span class="pill post">POST</span></td><td data-label="Path"><code>/api/plans/redeem</code></td><td data-label="Auth">Session / key</td><td data-label="Purpose">Redeem a one-time plan code on your account.</td></tr>
           <tr><td data-label="Method"><span class="pill post">POST</span></td><td data-label="Path"><code>/api/obfuscate</code></td><td data-label="Auth">Key / session</td><td data-label="Purpose">Obfuscate a script with your plan's limits.</td></tr>
           <tr><td data-label="Method"><span class="pill post">POST</span></td><td data-label="Path"><code>/api/web-obfuscate</code></td><td data-label="Auth">Session</td><td data-label="Purpose">Dashboard obfuscator (300k chars).</td></tr>
-          <tr><td data-label="Method"><span class="pill get">GET</span></td><td data-label="Path"><code>/api/web-history</code></td><td data-label="Auth">Key / session</td><td data-label="Purpose">Recent dashboard squeezes.</td></tr>
+          <tr><td data-label="Method"><span class="pill get">GET</span></td><td data-label="Path"><code>/api/web-history</code></td><td data-label="Auth">Key / session</td><td data-label="Purpose">Recent dashboard squeezes (metadata, newest first).</td></tr>
+          <tr><td data-label="Method"><span class="pill get">GET</span></td><td data-label="Path"><code>/api/web-history/&lt;id&gt;</code></td><td data-label="Auth">Key / session</td><td data-label="Purpose">One run with raw source and obfuscated output.</td></tr>
           <tr><td data-label="Method"><span class="pill post">POST</span></td><td data-label="Path"><code>/api/scripts</code></td><td data-label="Auth">Key / session</td><td data-label="Purpose">Upload a script, get a short link.</td></tr>
           <tr><td data-label="Method"><span class="pill get">GET</span></td><td data-label="Path"><code>/api/scripts</code></td><td data-label="Auth">Key / session</td><td data-label="Purpose">List your uploaded scripts.</td></tr>
           <tr><td data-label="Method"><span class="pill del">DELETE</span></td><td data-label="Path"><code>/api/scripts/&lt;slug&gt;</code></td><td data-label="Auth">Key / session</td><td data-label="Purpose">Delete one of your links.</td></tr>
@@ -108,7 +109,7 @@ curl -s https://purrguy.pythonanywhere.com/api/auth/me \
 # → {"ok":true,"seed":123,"preset":"fast","output":"-- limevm v2 …","strings":1,
 #    "left_today":1,"unlimited":false}</pre></div>
     <p class="note">A JSON body is always returned. <code>unlimited</code> is true for Lifetime accounts, which also report <code>left_today: -1</code>.</p>
-    <p class="note"><code>preset</code> is optional: <code>fast</code>, <code>balanced</code> (default) or <code>secure</code>. Anything else returns <code>400 bad-preset</code> before quota is spent.</p>
+    <p class="note"><code>preset</code> is optional: <code>fast</code>, <code>balanced</code> (default) or <code>secure</code>. <code>version</code> is optional too: <code>2.4</code> (default), <code>2.3</code> or <code>2.2</code>. Anything else returns <code>400 bad-preset</code> or <code>400 bad-version</code> before quota is spent. The response echoes the chosen <code>version</code>.</p>
 
     <h4>Upload a script and get a short link</h4>
     <div class="win"><div class="bar"><i></i><i></i><i></i><span>upload.sh</span></div><pre>curl -s -X POST https://purrguy.pythonanywhere.com/api/scripts \
@@ -133,6 +134,15 @@ curl -s -X DELETE https://purrguy.pythonanywhere.com/api/scripts/AB12CD \
 
 curl -s -X DELETE https://purrguy.pythonanywhere.com/api/keys/KEY_ID \
   -H "Authorization: Bearer $TOKEN"</pre></div>
+
+    <h4>Read a history run</h4>
+    <div class="win"><div class="bar"><i></i><i></i><i></i><span>history.sh</span></div><pre>curl -s https://purrguy.pythonanywhere.com/api/web-history \
+  -H "Authorization: Bearer $TOKEN"
+# → {"history":[{"id":12,"created":…,"preset":"balanced","version":"2.4",…}]}
+
+curl -s https://purrguy.pythonanywhere.com/api/web-history/12 \
+  -H "Authorization: Bearer $TOKEN"
+# → {"ok":true,"run":{"id":12,"source":"print(1)","output":"-- limevm obfuscator v2.4 …",…}}</pre></div>
 
     <h4>Redeem a plan code</h4>
     <div class="win"><div class="bar"><i></i><i></i><i></i><span>redeem.sh</span></div><pre>curl -s -X POST https://purrguy.pythonanywhere.com/api/plans/redeem \
@@ -166,9 +176,10 @@ curl -s -X POST https://lime.purrguy.me/api/v2/obfuscate \
           <tr><td data-label="Status">400</td><td data-label="Code"><code>bad-username</code>, <code>bad-password</code></td><td data-label="Meaning">Username 3–20 chars (<code>A-Z 0-9 _ -</code>) or password under 6 chars.</td></tr>
           <tr><td data-label="Status">400</td><td data-label="Code"><code>too-big</code>, <code>source-too-big</code></td><td data-label="Meaning">Input exceeds your plan's character cap.</td></tr>
           <tr><td data-label="Status">400</td><td data-label="Code"><code>bad-preset</code></td><td data-label="Meaning">Unknown preset — use <code>fast</code>, <code>balanced</code> or <code>secure</code>.</td></tr>
+          <tr><td data-label="Status">400</td><td data-label="Code"><code>bad-version</code></td><td data-label="Meaning">Unknown engine version — use <code>2.2</code>, <code>2.3</code> or <code>2.4</code>.</td></tr>
           <tr><td data-label="Status">401</td><td data-label="Code"><code>unauthorized</code>, <code>bad-credentials</code></td><td data-label="Meaning">Missing/expired token, revoked key or wrong password.</td></tr>
           <tr><td data-label="Status">400</td><td data-label="Code"><code>bad-plan-code</code></td><td data-label="Meaning">Plan code format is wrong (expected <code>ABCD-1234</code>).</td></tr>
-          <tr><td data-label="Status">404</td><td data-label="Code"><code>unknown-script</code>, <code>unknown-user</code>, <code>unknown-code</code></td><td data-label="Meaning">Bad slug, missing account, or unknown plan code.</td></tr>
+          <tr><td data-label="Status">404</td><td data-label="Code"><code>unknown-script</code>, <code>unknown-user</code>, <code>unknown-code</code>, <code>unknown-history</code></td><td data-label="Meaning">Bad slug, missing account, unknown plan code, or missing history run.</td></tr>
           <tr><td data-label="Status">409</td><td data-label="Code"><code>code-used</code></td><td data-label="Meaning">That plan code has already been redeemed.</td></tr>
           <tr><td data-label="Status">410</td><td data-label="Code"><code>code-expired</code></td><td data-label="Meaning">That plan code is no longer valid.</td></tr>
           <tr><td data-label="Status">409</td><td data-label="Code"><code>taken</code></td><td data-label="Meaning">Username already registered.</td></tr>
